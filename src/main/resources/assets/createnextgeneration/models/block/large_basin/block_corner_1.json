@@ -1,0 +1,52 @@
+{
+	"credit": "Made with Blockbench",
+	"texture_size": [64, 64],
+	"textures": {
+		"0": "createnextgeneration:block/large-basin-basic",
+		"particle": "create:block/industrial_iron_block"
+	},
+	"elements": [
+		{
+			"name": "bottom",
+			"from": [2, 0, 2],
+			"to": [16, 2, 16],
+			"rotation": {"angle": 0, "axis": "y", "origin": [8, 0, 8]},
+			"faces": {
+				"north": {"uv": [4, 7.5, 7.5, 8], "texture": "#0"},
+				"east": {"uv": [12, 15.5, 16, 16], "texture": "#0"},
+				"south": {"uv": [12, 15.5, 16, 16], "texture": "#0"},
+				"west": {"uv": [0.5, 7.5, 4, 8], "texture": "#0"},
+				"up": {"uv": [12.5, 0.5, 16, 4], "texture": "#0"},
+				"down": {"uv": [12.5, 0.5, 16, 4], "rotation": 270, "texture": "#0"}
+			}
+		},
+		{
+			"name": "sideA",
+			"from": [0, 2, 0],
+			"to": [16, 16, 2],
+			"rotation": {"angle": 0, "axis": "y", "origin": [8, 0, 8]},
+			"faces": {
+				"north": {"uv": [4, 4, 8, 7.5], "texture": "#0"},
+				"east": {"uv": [15.5, 12.5, 16, 16], "texture": "#0"},
+				"south": {"uv": [8, 4, 12, 7.5], "texture": "#0"},
+				"west": {"uv": [12, 0.5, 12.5, 4], "texture": "#0"},
+				"up": {"uv": [12, 0, 16, 0.5], "texture": "#0"},
+				"down": {"uv": [12, 0, 16, 0.5], "texture": "#0"}
+			}
+		},
+		{
+			"name": "sideB",
+			"from": [0, 2, 2],
+			"to": [2, 16, 16],
+			"rotation": {"angle": 0, "axis": "y", "origin": [8, 0, 8]},
+			"faces": {
+				"north": {"uv": [15.5, 12, 16, 16], "texture": "#0"},
+				"east": {"uv": [12, 4, 15.5, 7.5], "texture": "#0"},
+				"south": {"uv": [15.5, 12, 16, 16], "texture": "#0"},
+				"west": {"uv": [0.5, 4, 4, 7.5], "texture": "#0"},
+				"up": {"uv": [12, 0.5, 12.5, 4], "texture": "#0"},
+				"down": {"uv": [12, 0.5, 12.5, 4], "texture": "#0"}
+			}
+		}
+	]
+}

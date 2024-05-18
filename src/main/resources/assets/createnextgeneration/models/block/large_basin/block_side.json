@@ -1,0 +1,36 @@
+{
+	"credit": "Made with Blockbench",
+	"texture_size": [64, 64],
+	"textures": {
+		"0": "createnextgeneration:block/large-basin-basic",
+		"particle": "create:block/industrial_iron_block"
+	},
+	"elements": [
+		{
+			"name": "bottom",
+			"from": [0, 0, 2],
+			"to": [16, 2, 16],
+			"faces": {
+				"north": {"uv": [4, 11.5, 8, 12], "texture": "#0"},
+				"east": {"uv": [12, 15.5, 16, 16], "texture": "#0"},
+				"south": {"uv": [12, 15.5, 16, 16], "texture": "#0"},
+				"west": {"uv": [12, 15.5, 16, 16], "texture": "#0"},
+				"up": {"uv": [4, 0.5, 8, 4], "texture": "#0"},
+				"down": {"uv": [4, 0.5, 8, 4], "rotation": 180, "texture": "#0"}
+			}
+		},
+		{
+			"name": "sideA",
+			"from": [0, 2, 0],
+			"to": [16, 16, 2],
+			"faces": {
+				"north": {"uv": [4, 8, 8, 11.5], "texture": "#0"},
+				"east": {"uv": [15.5, 12, 16, 16], "texture": "#0"},
+				"south": {"uv": [4, 12, 8, 15.5], "texture": "#0"},
+				"west": {"uv": [15.5, 12, 16, 16], "texture": "#0"},
+				"up": {"uv": [4, 0, 8, 0.5], "texture": "#0"},
+				"down": {"uv": [4, 0, 8, 0.5], "texture": "#0"}
+			}
+		}
+	]
+}

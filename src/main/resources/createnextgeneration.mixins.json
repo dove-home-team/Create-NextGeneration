@@ -18,6 +18,7 @@
     "MixinBlazeBurnerRender",
     "MixinBoilerData",
     "MixinBoilerHeater",
+    "MixinConnectivityHandler",
     "MixinHeatCondition",
     "MixinHeatLevel",
     "MixinProcessingRecipe",
