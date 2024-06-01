@@ -1,22 +1,25 @@
-package io.github.dovehome.create.next.generation.block.tile;
+package io.github.dovehome.create.next.generation.blockentity;
 
 import com.simibubi.create.api.connectivity.ConnectivityHandler;
 import com.simibubi.create.content.equipment.goggles.IHaveGoggleInformation;
-import com.simibubi.create.content.fluids.tank.FluidTankBlock;
-import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import com.simibubi.create.foundation.blockEntity.IMultiBlockEntityContainer;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import com.simibubi.create.foundation.fluid.SmartFluidTank;
 import io.github.dovehome.create.next.generation.CreateNextGeneration;
 import io.github.dovehome.create.next.generation.block.LargeBasinBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.fluids.capability.IFluidHandler;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.capability.templates.FluidTank;
+import net.minecraftforge.items.ItemStackHandler;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
@@ -25,12 +28,52 @@ import static java.lang.Math.abs;
 public class LargeBasinBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, IMultiBlockEntityContainer {
     public LargeBasinBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
+
+        inputInventory = new ItemStackHandler(9) {
+            @Override
+            protected void onContentsChanged(int slot) {
+                super.onContentsChanged(slot);
+            }
+
+            @Override
+            protected int getStackLimit(int slot, @NotNull ItemStack stack) {
+                return 16;
+            }
+        };
+
+        outputInventory = new ItemStackHandler(9) {
+            @Override
+            protected void onContentsChanged(int slot) {
+                super.onContentsChanged(slot);
+                onItemStackChanged();
+            }
+        };
+
+        for(int i = 0; i < 2; i++) {
+            inputTanks[i] = new SmartFluidTank(1000, this::onFluidStackChanged);
+            outputTanks[i] = new SmartFluidTank(1000, this::onFluidStackChanged);
+        }
+
+    }
+
+    private void onItemStackChanged() {
+
+    }
+
+    private void onFluidStackChanged(FluidStack fluidStack) {
+
     }
 
     protected BlockPos controller;
     protected BlockPos lastKnownPos;
     protected boolean updateConnectivity;
     protected int width;
+
+    protected ItemStackHandler inputInventory;
+    protected ItemStackHandler outputInventory;
+    protected FluidTank[] inputTanks;
+    protected FluidTank[] outputTanks;
+
 
 
     @Override

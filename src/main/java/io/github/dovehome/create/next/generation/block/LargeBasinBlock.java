@@ -1,19 +1,13 @@
 package io.github.dovehome.create.next.generation.block;
 
-import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.AllShapes;
 import com.simibubi.create.api.connectivity.ConnectivityHandler;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
-import com.simibubi.create.content.fluids.tank.FluidTankBlock;
-import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
-import com.simibubi.create.content.processing.basin.BasinBlockEntity;
 import com.simibubi.create.foundation.block.IBE;
-import com.simibubi.create.foundation.item.ItemHelper;
 import com.simibubi.create.foundation.utility.Lang;
 import io.github.dovehome.create.next.generation.CNGBlockEntityTypes;
 import io.github.dovehome.create.next.generation.CNGShapes;
-import io.github.dovehome.create.next.generation.block.tile.LargeBasinBlockEntity;
-import net.minecraft.MethodsReturnNonnullByDefault;
+import io.github.dovehome.create.next.generation.blockentity.LargeBasinBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.StringRepresentable;
@@ -36,8 +30,6 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.EntityCollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.NotNull;
-
-import javax.annotation.ParametersAreNonnullByDefault;
 
 
 public class LargeBasinBlock  extends Block implements IBE<LargeBasinBlockEntity>, IWrenchable {

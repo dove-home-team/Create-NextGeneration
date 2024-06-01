@@ -1,11 +1,9 @@
 package io.github.dovehome.create.next.generation.block;
 
-import com.simibubi.create.content.fluids.tank.FluidTankBlock;
 import com.simibubi.create.foundation.data.AssetLookup;
 import com.simibubi.create.foundation.data.SpecialBlockStateGen;
 import com.tterrag.registrate.providers.DataGenContext;
 import com.tterrag.registrate.providers.RegistrateBlockstateProvider;
-import io.github.dovehome.create.next.generation.block.tile.LargeBasinBlockEntity;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;

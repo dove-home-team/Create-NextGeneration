@@ -1,9 +1,7 @@
 package io.github.dovehome.create.next.generation;
 
-import com.simibubi.create.content.processing.basin.BasinBlockEntity;
-import com.simibubi.create.content.processing.basin.BasinRenderer;
 import com.tterrag.registrate.util.entry.BlockEntityEntry;
-import io.github.dovehome.create.next.generation.block.tile.LargeBasinBlockEntity;
+import io.github.dovehome.create.next.generation.blockentity.LargeBasinBlockEntity;
 
 import static com.simibubi.create.Create.REGISTRATE;
 
