@@ -1,11 +1,17 @@
 package io.github.dovehome.create.next.generation.blockentity;
 
+import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.api.connectivity.ConnectivityHandler;
 import com.simibubi.create.content.equipment.goggles.IHaveGoggleInformation;
+import com.simibubi.create.content.logistics.vault.ItemVaultBlock;
+import com.simibubi.create.content.logistics.vault.ItemVaultBlockEntity;
 import com.simibubi.create.foundation.blockEntity.IMultiBlockEntityContainer;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import com.simibubi.create.foundation.blockEntity.behaviour.inventory.VersionedInventoryWrapper;
+import com.simibubi.create.foundation.fluid.CombinedTankWrapper;
 import com.simibubi.create.foundation.fluid.SmartFluidTank;
+import io.github.dovehome.create.next.generation.CNGBlockEntityTypes;
 import io.github.dovehome.create.next.generation.CreateNextGeneration;
 import io.github.dovehome.create.next.generation.block.LargeBasinBlock;
 import net.minecraft.core.BlockPos;
@@ -16,9 +22,15 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.fluids.capability.templates.FluidTank;
+import net.minecraftforge.items.IItemHandler;
+import net.minecraftforge.items.IItemHandlerModifiable;
 import net.minecraftforge.items.ItemStackHandler;
+import net.minecraftforge.items.wrapper.CombinedInvWrapper;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -49,7 +61,10 @@ public class LargeBasinBlockEntity extends SmartBlockEntity implements IHaveGogg
             }
         };
 
-        for(int i = 0; i < 2; i++) {
+        inputTanks = new FluidTank[2];
+        outputTanks = new FluidTank[2];
+
+        for (int i = 0; i < 2; i++) {
             inputTanks[i] = new SmartFluidTank(1000, this::onFluidStackChanged);
             outputTanks[i] = new SmartFluidTank(1000, this::onFluidStackChanged);
         }
@@ -74,7 +89,14 @@ public class LargeBasinBlockEntity extends SmartBlockEntity implements IHaveGogg
     protected FluidTank[] inputTanks;
     protected FluidTank[] outputTanks;
 
+    protected IItemHandlerModifiable inputInventoryWrapper;
+    protected IItemHandlerModifiable outputInventoryWrapper;
 
+    protected IFluidHandler inputFluidHandler;
+    protected IFluidHandler outputFluidHandler;
+
+    private LazyOptional<IItemHandlerModifiable> itemCapability = LazyOptional.empty();
+    private LazyOptional<IFluidHandler> fluidCapability = LazyOptional.empty();
 
     @Override
     public BlockPos getController() {
@@ -108,7 +130,8 @@ public class LargeBasinBlockEntity extends SmartBlockEntity implements IHaveGogg
         this.controller = pos;
 
         CreateNextGeneration.logger.info("setController: {}", pos);
-//        refreshCapability();
+        fluidCapability.invalidate();
+        itemCapability.invalidate();
         setChanged();
         sendData();
     }
@@ -132,8 +155,9 @@ public class LargeBasinBlockEntity extends SmartBlockEntity implements IHaveGogg
             state = state.setValue(LargeBasinBlock.FACING, Direction.DOWN);
             getLevel().setBlock(worldPosition, state, 22);
         }
-//
-//        refreshCapability();
+
+        fluidCapability.invalidate();
+        itemCapability.invalidate();
         setChanged();
         sendData();
     }
@@ -156,6 +180,78 @@ public class LargeBasinBlockEntity extends SmartBlockEntity implements IHaveGogg
         setChanged();
     }
 
+
+    private void initCapability() {
+        if (!itemCapability.isPresent()) {
+            if (!isController()) {
+                LargeBasinBlockEntity controllerBE = getControllerBE();
+                if (controllerBE == null)
+                    return;
+                controllerBE.initCapability();
+                itemCapability = controllerBE.itemCapability;
+            }
+
+            IItemHandlerModifiable[] inputInvs = new IItemHandlerModifiable[width * width];
+            IItemHandlerModifiable[] outputInvs = new IItemHandlerModifiable[width * width];
+
+            for (int xOffset = 0; xOffset < width; xOffset++) {
+                for (int zOffset = 0; zOffset < width; zOffset++) {
+                    BlockPos vaultPos = worldPosition.offset(xOffset, 0, zOffset);
+                    LargeBasinBlockEntity basinAt = ConnectivityHandler.partAt(CNGBlockEntityTypes.LARGE_BASIN.get(), level, vaultPos);
+                    inputInvs[xOffset * width + zOffset] = basinAt != null ? basinAt.inputInventory : new ItemStackHandler();
+                    outputInvs[xOffset * width + zOffset] = basinAt != null ? basinAt.outputInventory : new ItemStackHandler();
+                }
+            }
+
+            inputInventoryWrapper = new CombinedInvWrapper(inputInvs);
+            outputInventoryWrapper = new CombinedInvWrapper(outputInvs);
+
+            IItemHandlerModifiable itemHandler = new CombinedInvWrapper(inputInventoryWrapper, outputInventoryWrapper);
+            itemCapability = LazyOptional.of(() -> itemHandler);
+        }
+
+        if (!fluidCapability.isPresent()) {
+            if (!isController()) {
+                LargeBasinBlockEntity controllerBE = getControllerBE();
+                if (controllerBE == null)
+                    return;
+                controllerBE.initCapability();
+                fluidCapability = controllerBE.fluidCapability;
+            }
+
+            FluidTank[] inputTanks = new FluidTank[width * width];
+            FluidTank[] outputTanks = new FluidTank[width * width];
+
+            for (int xOffset = 0; xOffset < width; xOffset++) {
+                for (int zOffset = 0; zOffset < width; zOffset++) {
+                    BlockPos vaultPos = worldPosition.offset(xOffset, 0, zOffset);
+                    LargeBasinBlockEntity basinAt = ConnectivityHandler.partAt(CNGBlockEntityTypes.LARGE_BASIN.get(), level, vaultPos);
+                    inputTanks[xOffset * width + zOffset] = basinAt != null ? basinAt.inputTanks[0] : new FluidTank(0);
+                    outputTanks[xOffset * width + zOffset] = basinAt != null ? basinAt.outputTanks[0] : new FluidTank(0);
+                }
+            }
+
+            inputFluidHandler = new CombinedTankWrapper(inputTanks);
+            outputFluidHandler = new CombinedTankWrapper(outputTanks);
+
+            IFluidHandler fluidHandler = new CombinedTankWrapper(inputTanks);
+            fluidCapability = LazyOptional.of(() -> fluidHandler);
+        }
+    }
+
+    @NotNull
+    @Override
+    public <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, Direction side) {
+        if (isItemHandlerCap(cap)) {
+            initCapability();
+            return itemCapability.cast();
+        }
+        if (isFluidHandlerCap(cap)) {
+            initCapability();
+            return fluidCapability.cast();
+        }
+        return super.getCapability(cap, side);
+    }
 
     private void formLargeBasin() {
         if (!isController())
@@ -263,9 +359,9 @@ public class LargeBasinBlockEntity extends SmartBlockEntity implements IHaveGogg
 
     @Override
     public int getMaxLength(Direction.Axis longAxis, int width) {
-       if(longAxis == Direction.Axis.Y)
-           return 1;
-       return 3;
+        if (longAxis == Direction.Axis.Y)
+            return 1;
+        return 3;
     }
 
     @Override
