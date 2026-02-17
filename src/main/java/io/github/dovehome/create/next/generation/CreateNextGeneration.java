@@ -1,5 +1,6 @@
 package io.github.dovehome.create.next.generation;
 
+import com.simibubi.create.foundation.data.CreateRegistrate;
 import io.github.dovehome.create.next.generation.blockies.CNGBlocks;
 import io.github.dovehome.create.next.generation.blockies.tile.CNGBlockEntityTypes;
 import io.github.dovehome.create.next.generation.config.CreateNextGenerationConfig;
@@ -9,7 +10,6 @@ import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import org.slf4j.Logger;
@@ -20,16 +20,23 @@ public class CreateNextGeneration {
     public static final String MODID = "createnextgeneration";
     public static final Logger logger = LoggerFactory.getLogger(MODID);
 
+    private static final CreateRegistrate REGISTRATE = CreateRegistrate.create(MODID);
+
+    public static CreateRegistrate registrate() {
+        return REGISTRATE;
+    }
+
     public CreateNextGeneration() {
         FMLJavaModLoadingContext.get().getModEventBus().addListener(this::setup);
 
-
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, CreateNextGenerationConfig.GENERAL_SPEC, "create-next-generation.toml");
 
-        CNGBlocks.init();
-        CNGBlockEntityTypes.init();
-        CNGParticleTypes.init();
+        // 注册方块和 BlockEntity（使用 Registrate）
+        CNGBlocks.register();
+        CNGBlockEntityTypes.register();
 
+        // 粒子效果仍然使用 DeferredRegister
+        CNGParticleTypes.init();
 
         DistExecutor.safeRunWhenOn(Dist.CLIENT, () -> CreateNextGenerationClient::onCtorClient);
     }
@@ -37,6 +44,4 @@ public class CreateNextGeneration {
     private void setup(final FMLCommonSetupEvent event) {
         logger.info("Initialization Create Next Generation Mod");
     }
-
-
 }

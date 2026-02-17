@@ -12,8 +12,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.List;
 
 public class FluidVaultBlockEntity extends SmartBlockEntity implements IMultiBlockEntityContainer.Inventory {
-    public FluidVaultBlockEntity(BlockPos pos, BlockState state) {
-        super(CNGBlockEntityTypes.fluid_vault_block_entity_type.value.get(), pos, state);
+    public FluidVaultBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
     }
 
     @Override

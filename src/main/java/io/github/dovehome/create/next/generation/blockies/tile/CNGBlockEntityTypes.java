@@ -1,34 +1,17 @@
 package io.github.dovehome.create.next.generation.blockies.tile;
 
-import com.mojang.datafixers.DSL;
+import com.simibubi.create.foundation.data.CreateRegistrate;
+import com.tterrag.registrate.util.entry.BlockEntityEntry;
 import io.github.dovehome.create.next.generation.CreateNextGeneration;
 import io.github.dovehome.create.next.generation.blockies.CNGBlocks;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
 
-import java.util.Locale;
-import java.util.function.Supplier;
+public class CNGBlockEntityTypes {
+    private static final CreateRegistrate REGISTRATE = CreateNextGeneration.registrate();
 
-public enum CNGBlockEntityTypes {
-    fluid_vault_block_entity_type(FluidVaultBlockEntity::new),
-    ;
-    private static final DeferredRegister<BlockEntityType<?>> blockEntityTypes = DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, CreateNextGeneration.MODID);
+    public static final BlockEntityEntry<FluidVaultBlockEntity> FLUID_VAULT = REGISTRATE
+        .blockEntity("fluid_vault", FluidVaultBlockEntity::new)
+        .validBlocks(CNGBlocks.FLUID_VAULT)
+        .register();
 
-    public static DeferredRegister<BlockEntityType<?>> blockEntityTypes() {
-        return blockEntityTypes;
-    }
-
-    public final RegistryObject<BlockEntityType<? extends BlockEntity>> value;
-
-    CNGBlockEntityTypes(BlockEntityType.BlockEntitySupplier<?> t) {
-        value = blockEntityTypes().register(name().toLowerCase(Locale.ROOT), () -> BlockEntityType.Builder.of(t, CNGBlocks.fluid_vault_block.value.get()).build(DSL.remainderType()));
-    }
-
-    public static void init() {
-        blockEntityTypes.register(FMLJavaModLoadingContext.get().getModEventBus());
-    }
+    public static void register() {}
 }
