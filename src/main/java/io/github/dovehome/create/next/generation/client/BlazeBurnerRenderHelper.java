@@ -1,10 +1,10 @@
 package io.github.dovehome.create.next.generation.client;
 
-import com.jozufozu.flywheel.core.PartialModel;
+import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.AllSpriteShifts;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
-import com.simibubi.create.foundation.block.render.SpriteShiftEntry;
+import net.createmod.catnip.render.SpriteShiftEntry;
 import io.github.dovehome.create.next.generation.data.HeatLevelEx;
 
 public final class BlazeBurnerRenderHelper {

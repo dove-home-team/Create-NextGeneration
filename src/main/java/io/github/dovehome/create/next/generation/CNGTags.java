@@ -6,14 +6,13 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.IForgeRegistry;
-import net.minecraftforge.registries.IForgeRegistryEntry;
 
 import java.util.Collections;
 
 public class CNGTags {
 
-    private static <T extends IForgeRegistryEntry<T>> TagKey<T> optionalTag(IForgeRegistry<T> registry,
-                                                                            ResourceLocation id) {
+    private static <T> TagKey<T> optionalTag(IForgeRegistry<T> registry,
+                                            ResourceLocation id) {
 
         return registry.tags()
                 .createOptionalTagKey(id, Collections.emptySet());

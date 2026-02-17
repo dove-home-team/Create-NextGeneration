@@ -1,10 +1,9 @@
 package io.github.dovehome.create.next.generation.utility;
 
-import com.simibubi.create.foundation.utility.Components;
-import com.simibubi.create.foundation.utility.LangBuilder;
-import com.simibubi.create.foundation.utility.LangNumberFormat;
-import io.github.dovehome.create.next.generation.CreateNextGeneration;
+import net.createmod.catnip.lang.LangBuilder;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import io.github.dovehome.create.next.generation.CreateNextGeneration;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.fluids.FluidStack;
@@ -12,7 +11,7 @@ import net.minecraftforge.fluids.FluidStack;
 public class CNGLang {
 
     public static MutableComponent translateDirect(String key, Object... args) {
-        return Components.translatable(CreateNextGeneration.MODID+ "." + key, resolveBuilders(args));
+        return Component.translatable(CreateNextGeneration.MODID+ "." + key, resolveBuilders(args));
     }
 
     public static LangBuilder builder() {
@@ -37,7 +36,7 @@ public class CNGLang {
     }
 
     public static LangBuilder number(double d) {
-        return builder().text(LangNumberFormat.format(d));
+        return builder().text(String.valueOf(d));
     }
 
     public static LangBuilder translate(String langKey, Object... args) {

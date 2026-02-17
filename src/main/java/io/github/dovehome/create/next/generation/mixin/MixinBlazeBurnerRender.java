@@ -1,18 +1,18 @@
 package io.github.dovehome.create.next.generation.mixin;
 
 
-import com.jozufozu.flywheel.core.PartialModel;
+import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlockEntity;
 import com.simibubi.create.content.processing.burner.BlazeBurnerRenderer;
-import com.simibubi.create.foundation.block.render.SpriteShiftEntry;
 import com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRenderer;
-import com.simibubi.create.foundation.render.CachedBufferer;
-import com.simibubi.create.foundation.render.SuperByteBuffer;
-import com.simibubi.create.foundation.utility.AnimationTickHolder;
+import net.createmod.catnip.render.SpriteShiftEntry;
+import net.createmod.catnip.render.CachedBuffers;
+import net.createmod.catnip.render.SuperByteBuffer;
+import net.createmod.catnip.animation.AnimationTickHolder;
 import io.github.dovehome.create.next.generation.client.BlazeBurnerRenderHelper;
 import io.github.dovehome.create.next.generation.data.HeatLevelEx;
 import net.minecraft.client.renderer.LightTexture;
@@ -27,7 +27,6 @@ import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Desc;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
 import javax.annotation.Nullable;
@@ -54,7 +53,7 @@ public abstract class MixinBlazeBurnerRender extends SafeBlockEntityRenderer<Bla
     @Overwrite
     private static void renderShared(PoseStack ms, @Nullable PoseStack modelTransform, MultiBufferSource bufferSource,
                                      Level level, BlockState blockState, BlazeBurnerBlock.HeatLevel heatLevel, float animation, float horizontalAngle,
-                                     boolean canDrawFlame, boolean drawGoggles, boolean drawHat, int hashCode) {
+                                     boolean canDrawFlame, boolean drawGoggles, PartialModel drawHat, int hashCode) {
 
         boolean blockAbove = animation > 0.125f;
         float time = AnimationTickHolder.getRenderTime(level);
@@ -86,24 +85,13 @@ public abstract class MixinBlazeBurnerRender extends SafeBlockEntityRenderer<Bla
 
             float speed = BlazeBurnerRenderHelper.getFlameSpeed(heatLevel);
 
-//            double repeatY = 1.0 * spriteShift.getTarget().getHeight() / spriteShift.getOriginal().getWidth();
-//            double repeatZ = 1.0 * spriteShift.getTarget().getWidth() / spriteShift.getOriginal().getHeight();
-//
-//            double vScroll = speed * time / (repeatY - 1);
-//            vScroll = vScroll - Math.floor(vScroll);
-//            vScroll = vScroll * spriteHeight * (1 - 1 / repeatY);
-//
-//            double uScroll = speed * time / (repeatZ - 1) / 2;
-//            uScroll = uScroll - Math.floor(uScroll);
-//            uScroll = uScroll * spriteWidth * (1 - 1 / repeatZ);
-
             double vScroll = BlazeBurnerRenderHelper.getBurnerVScroll(heatLevel, speed, time, spriteHeight);
 
             double uScroll = speed * time / 2;
             uScroll = uScroll - Math.floor(uScroll);
             uScroll = uScroll * spriteWidth / 2;
 
-            SuperByteBuffer flameBuffer = CachedBufferer.partial(AllPartialModels.BLAZE_BURNER_FLAME, blockState);
+            SuperByteBuffer flameBuffer = CachedBuffers.partial(AllPartialModels.BLAZE_BURNER_FLAME, blockState);
             if (modelTransform != null)
                 flameBuffer.transform(modelTransform);
             flameBuffer.shiftUVScrolling(spriteShift, (float) uScroll, (float) vScroll);
@@ -112,7 +100,7 @@ public abstract class MixinBlazeBurnerRender extends SafeBlockEntityRenderer<Bla
 
         PartialModel blazeModel = BlazeBurnerRenderHelper.getBurnerModel(heatLevel, blockAbove);
 
-        SuperByteBuffer blazeBuffer = CachedBufferer.partial(blazeModel, blockState);
+        SuperByteBuffer blazeBuffer = CachedBuffers.partial(blazeModel, blockState);
         if (modelTransform != null)
             blazeBuffer.transform(modelTransform);
         blazeBuffer.translate(0, headY, 0);
@@ -124,45 +112,45 @@ public abstract class MixinBlazeBurnerRender extends SafeBlockEntityRenderer<Bla
             // TODO google size
             PartialModel gogglesModel = isSmallModel ? AllPartialModels.BLAZE_GOGGLES_SMALL : AllPartialModels.BLAZE_GOGGLES;
 
-            SuperByteBuffer gogglesBuffer = CachedBufferer.partial(gogglesModel, blockState);
+            SuperByteBuffer gogglesBuffer = CachedBuffers.partial(gogglesModel, blockState);
             if (modelTransform != null)
                 gogglesBuffer.transform(modelTransform);
             gogglesBuffer.translate(0, headY + 8 / 16f, 0);
             draw(gogglesBuffer, horizontalAngle, ms, solid);
         }
 
-        if (drawHat) {
-            SuperByteBuffer hatBuffer = CachedBufferer.partial(AllPartialModels.TRAIN_HAT, blockState);
+        if (drawHat != null) {
+            SuperByteBuffer hatBuffer = CachedBuffers.partial(drawHat, blockState);
             if (modelTransform != null)
                 hatBuffer.transform(modelTransform);
             hatBuffer.translate(0, headY, 0);
             if (isSmallModel) {
                 hatBuffer.translateY(0.5f)
-                        .centre()
+                        .center()
                         .scale(0.75f)
-                        .unCentre();
+                        .uncenter();
             } else {
                 hatBuffer.translateY(0.75f);
             }
             hatBuffer
-                    .rotateCentered(Direction.UP, horizontalAngle + Mth.PI)
+                    .rotateCentered(horizontalAngle + Mth.PI, Direction.UP)
                     .translate(0.5f, 0, 0.5f)
                     .light(LightTexture.FULL_BRIGHT)
-                    .renderInto(ms, solid);
+                    .renderInto(ms, cutout);
         }
 
         if (HeatLevelEx.isBurning(heatLevel)) {
             PartialModel rodsModel = BlazeBurnerRenderHelper.getRodModel1(heatLevel);
             PartialModel rodsModel2 = BlazeBurnerRenderHelper.getRodModel2(heatLevel);
 
-            SuperByteBuffer rodsBuffer = CachedBufferer.partial(rodsModel, blockState);
+            SuperByteBuffer rodsBuffer = CachedBuffers.partial(rodsModel, blockState);
             if (modelTransform != null)
                 rodsBuffer.transform(modelTransform);
             rodsBuffer.translate(0, offset1 + animation + .125f, 0)
                     .light(LightTexture.FULL_BRIGHT)
                     .renderInto(ms, solid);
 
-            SuperByteBuffer rodsBuffer2 = CachedBufferer.partial(rodsModel2, blockState);
+            SuperByteBuffer rodsBuffer2 = CachedBuffers.partial(rodsModel2, blockState);
             if (modelTransform != null)
                 rodsBuffer2.transform(modelTransform);
             rodsBuffer2.translate(0, offset2 + animation - 3 / 16f, 0)

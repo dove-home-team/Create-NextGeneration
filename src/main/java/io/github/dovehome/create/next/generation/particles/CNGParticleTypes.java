@@ -6,9 +6,7 @@ import net.minecraft.client.particle.ParticleEngine;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.ParticleFactoryRegisterEvent;
-import net.minecraftforge.fml.DistExecutor;
+import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -24,8 +22,7 @@ public class CNGParticleTypes {
         PARTICLE_TYPES.register(FMLJavaModLoadingContext.get().getModEventBus());
     }
 
-    public static void registerFactory(ParticleFactoryRegisterEvent event) {
-
+    public static void registerFactory(RegisterParticleProvidersEvent event) {
         ParticleEngine particles = Minecraft.getInstance().particleEngine;
 
         particles.register(HOT_HEATED_BURNER_FLAME.get(), FlameParticle.Provider::new);

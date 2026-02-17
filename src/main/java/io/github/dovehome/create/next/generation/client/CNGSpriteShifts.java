@@ -1,8 +1,8 @@
 package io.github.dovehome.create.next.generation.client;
 
 import com.simibubi.create.Create;
-import com.simibubi.create.foundation.block.render.SpriteShiftEntry;
-import com.simibubi.create.foundation.block.render.SpriteShifter;
+import net.createmod.catnip.render.SpriteShiftEntry;
+import net.createmod.catnip.render.SpriteShifter;
 import io.github.dovehome.create.next.generation.CreateNextGeneration;
 import net.minecraft.resources.ResourceLocation;
 

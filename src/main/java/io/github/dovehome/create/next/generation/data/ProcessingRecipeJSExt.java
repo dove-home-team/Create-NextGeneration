@@ -1,19 +1,23 @@
 package io.github.dovehome.create.next.generation.data;
 
-import dev.latvian.mods.kubejs.create.ProcessingRecipeJS;
-
+/**
+ * Interface for extended processing recipe heat conditions.
+ * This is used by the mixin to add custom heat requirements.
+ */
 public interface ProcessingRecipeJSExt {
-    ProcessingRecipeJS collapseHeated();
-    ProcessingRecipeJS overloadHeated();
 
-    ProcessingRecipeJS hotHeated();
-    ProcessingRecipeJS gentlyHeated();
+    void cng$collapseHeated();
 
-    ProcessingRecipeJS ghostHeated();
+    void cng$overloadHeated();
 
-    ProcessingRecipeJS dragonBreathing();
+    void cng$hotHeated();
 
-    ProcessingRecipeJS heatIncompatible();
+    void cng$gentlyHeated();
 
+    void cng$ghostHeated();
+
+    void cng$dragonBreathing();
+
+    void cng$heatIncompatible();
 
 }

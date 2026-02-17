@@ -16,7 +16,7 @@ import java.util.function.Supplier;
 public enum CNGBlockEntityTypes {
     fluid_vault_block_entity_type(FluidVaultBlockEntity::new),
     ;
-    private static final DeferredRegister<BlockEntityType<?>> blockEntityTypes = DeferredRegister.create(ForgeRegistries.BLOCK_ENTITIES, CreateNextGeneration.MODID);
+    private static final DeferredRegister<BlockEntityType<?>> blockEntityTypes = DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, CreateNextGeneration.MODID);
 
     public static DeferredRegister<BlockEntityType<?>> blockEntityTypes() {
         return blockEntityTypes;

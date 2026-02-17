@@ -1,7 +1,6 @@
 package io.github.dovehome.create.next.generation.client;
 
-import com.jozufozu.flywheel.core.PartialModel;
-import com.simibubi.create.Create;
+import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import io.github.dovehome.create.next.generation.CreateNextGeneration;
 import net.minecraft.resources.ResourceLocation;
 
@@ -10,7 +9,7 @@ public class CNGPartialModels {
     }
 
     private static PartialModel block(String path) {
-        return new PartialModel(new ResourceLocation(CreateNextGeneration.MODID, "block/" + path));
+        return PartialModel.of(new ResourceLocation(CreateNextGeneration.MODID, "block/" + path));
     }
 
     public static final PartialModel BLAZE_HOT_HEATED = block("blaze_burner/blaze/hot_heated");

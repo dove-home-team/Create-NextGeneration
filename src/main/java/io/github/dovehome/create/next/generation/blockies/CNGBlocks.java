@@ -9,7 +9,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 
 public enum CNGBlocks {
-    fluid_vault_block(new FluidVaultBlock(BlockBehaviour.Properties.of()));
+    fluid_vault_block("fluid_vault_block", new FluidVaultBlock(BlockBehaviour.Properties.of()));
 
     private static final DeferredRegister<Block> blocks = DeferredRegister.create(ForgeRegistries.BLOCKS, CreateNextGeneration.MODID);
 

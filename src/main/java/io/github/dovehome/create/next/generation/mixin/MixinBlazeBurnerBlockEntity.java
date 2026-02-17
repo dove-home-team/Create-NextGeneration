@@ -2,12 +2,12 @@ package io.github.dovehome.create.next.generation.mixin;
 
 
 import com.simibubi.create.AllTags;
-import com.simibubi.create.content.equipment.goggles.IHaveGoggleInformation;
+import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlockEntity;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
-import com.simibubi.create.foundation.utility.Lang;
-import com.simibubi.create.foundation.utility.VecHelper;
+import com.simibubi.create.foundation.utility.CreateLang;
+import net.createmod.catnip.math.VecHelper;
 import io.github.dovehome.create.next.generation.CNGTags;
 import io.github.dovehome.create.next.generation.data.ExtendBurnerState;
 import io.github.dovehome.create.next.generation.data.HeatLevelEx;
@@ -124,7 +124,7 @@ public abstract class MixinBlazeBurnerBlockEntity extends SmartBlockEntity imple
         } else if (level == BlazeBurnerBlock.HeatLevel.SMOULDERING) {
             return CNGLang.translateDirect("gui.goggles.burner_stat.smouldering").withStyle(ChatFormatting.GRAY);
         }
-        return Lang.translateDirect("gui.goggles.burner_stat.none");
+        return CreateLang.translateDirect("gui.goggles.burner_stat.none");
     }
 
     @Override
@@ -614,12 +614,12 @@ public abstract class MixinBlazeBurnerBlockEntity extends SmartBlockEntity imple
     @Unique
     private void creative$generation$spawnParticleBurst(ParticleOptions particle) {
         Vec3 c = VecHelper.getCenterOf(worldPosition);
-        Random r = level.random;
+        var random = level.getRandom();
         for (int i = 0; i < 20; i++) {
-            Vec3 offset = VecHelper.offsetRandomly(Vec3.ZERO, r, .5f)
+            Vec3 offset = VecHelper.offsetRandomly(Vec3.ZERO, random, .5f)
                     .multiply(1, .25f, 1)
                     .normalize();
-            Vec3 v = c.add(offset.scale(.5 + r.nextDouble() * .125f))
+            Vec3 v = c.add(offset.scale(.5 + random.nextDouble() * .125f))
                     .add(0, .125, 0);
             Vec3 m = offset.scale(1 / 32f);
 
