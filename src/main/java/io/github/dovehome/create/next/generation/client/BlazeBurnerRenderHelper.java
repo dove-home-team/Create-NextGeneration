@@ -121,18 +121,12 @@ public final class BlazeBurnerRenderHelper {
         if (heatLevel == HeatLevelEx.OVERLOAD) {
             vScroll += 0.5;
         } else if (heatLevel == HeatLevelEx.COLLAPSE) {
+            vScroll /= 1.5;
             vScroll += 4.0 / 16.0;
         }
 
         vScroll = vScroll - Math.floor(vScroll);
-        if (heatLevel == HeatLevelEx.COLLAPSE) {
-            if (vScroll >= 8.0 / 16.0) {
-                vScroll += 1.0;
-            }
-            vScroll = vScroll * spriteHeight / 3;
-        } else {
-            vScroll = vScroll * spriteHeight / 2;
-        }
+        vScroll = vScroll * spriteHeight / 2;
         return vScroll;
     }
 }

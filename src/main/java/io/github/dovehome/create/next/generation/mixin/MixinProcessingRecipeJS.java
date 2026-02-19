@@ -14,9 +14,6 @@ import org.spongepowered.asm.mixin.Shadow;
 @Mixin(value = RecipeJS.class, remap = false)
 public abstract class MixinProcessingRecipeJS implements ProcessingRecipeJSExt {
 
-    @Shadow
-    public abstract RecipeJS id(String id);
-
     /**
      * Set heat requirement to "collapsed" (custom heat level)
      */

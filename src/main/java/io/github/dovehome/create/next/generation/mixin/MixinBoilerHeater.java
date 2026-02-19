@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class MixinBoilerHeater {
 
 
-    @Inject(method = "lambda$registerDefaults$0", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "blazeBurner", at = @At("HEAD"), cancellable = true)
     private static void inject_registerDefaults(Level level, BlockPos pos, BlockState state, CallbackInfoReturnable<Float> cir) {
         cir.cancel();
         BlazeBurnerBlock.HeatLevel value = state.getValue(BlazeBurnerBlock.HEAT_LEVEL);

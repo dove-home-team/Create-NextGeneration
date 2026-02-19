@@ -8,7 +8,8 @@
         "MixinAnimatedBlazeBurner",
         "MixinBlazeBurnerBlockClient",
         "MixinBlazeBurnerBlockEntity",
-        "MixinBlazeBurnerBlockEntityClient"
+        "MixinBlazeBurnerBlockEntityClient",
+        "MixinBlazeBurnerVisual"
     ],
     "mixins": [
         "MixinBasinBlockEntity",

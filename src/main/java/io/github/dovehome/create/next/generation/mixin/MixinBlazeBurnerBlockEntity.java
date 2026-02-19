@@ -26,6 +26,7 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -542,8 +543,8 @@ public abstract class MixinBlazeBurnerBlockEntity extends SmartBlockEntity imple
         creative$generation$ramainingCraftingTimes = compound.getInt("CraftingTimes");
     }
 
-    @Inject(method = "spawnParticles", at = @At(value = "RETURN", ordinal = 3), locals = LocalCapture.CAPTURE_FAILHARD)
-    private void inject_spawnParticles_beforeReturn(BlazeBurnerBlock.HeatLevel heatLevel, double burstMult, CallbackInfo ci, Random r, Vec3 c, Vec3 v, boolean empty, double yMotion, Vec3 v2) {
+    @Inject(method = "spawnParticles", at = @At(value = "RETURN", ordinal = 3))
+    private void inject_spawnParticles_beforeReturn(BlazeBurnerBlock.HeatLevel heatLevel, double burstMult, CallbackInfo ci) {
         if (heatLevel.isAtLeast(BlazeBurnerBlock.HeatLevel.NONE) && HeatLevelEx.isAtMost(heatLevel, BlazeBurnerBlock.HeatLevel.SEETHING)) {
             return;
         }
@@ -563,6 +564,17 @@ public abstract class MixinBlazeBurnerBlockEntity extends SmartBlockEntity imple
         }
 
         if (particleType != null) {
+            RandomSource r = level.getRandom();
+            boolean empty = level.getBlockState(worldPosition.above())
+                    .getCollisionShape(level, worldPosition.above())
+                    .isEmpty();
+            double yMotion = empty ? .0625f : r.nextDouble() * .0125f;
+            Vec3 c = VecHelper.getCenterOf(worldPosition);
+            Vec3 v2 = c.add(VecHelper.offsetRandomly(Vec3.ZERO, r, .5f)
+                            .multiply(1, .25f, 1)
+                            .normalize()
+                            .scale((empty ? .25f : .5) + r.nextDouble() * .125f))
+                    .add(0, .5, 0);
             level.addParticle(particleType, v2.x, v2.y, v2.z, 0, yMotion, 0);
         }
     }

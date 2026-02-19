@@ -51,7 +51,7 @@ public abstract class MixinBlazeBurnerRender extends SafeBlockEntityRenderer<Bla
      * @reason the rendering is too complex to be done with redirect
      */
     @Overwrite
-    private static void renderShared(PoseStack ms, @Nullable PoseStack modelTransform, MultiBufferSource bufferSource,
+    public static void renderShared(PoseStack ms, @Nullable PoseStack modelTransform, MultiBufferSource bufferSource,
                                      Level level, BlockState blockState, BlazeBurnerBlock.HeatLevel heatLevel, float animation, float horizontalAngle,
                                      boolean canDrawFlame, boolean drawGoggles, PartialModel drawHat, int hashCode) {
 
