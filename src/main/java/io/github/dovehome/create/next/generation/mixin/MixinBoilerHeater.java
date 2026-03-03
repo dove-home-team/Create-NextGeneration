@@ -21,39 +21,39 @@ public abstract class MixinBoilerHeater {
 
 
     @Inject(method = "blazeBurner", at = @At("HEAD"), cancellable = true)
-    private static void inject_registerDefaults(Level level, BlockPos pos, BlockState state, CallbackInfoReturnable<Float> cir) {
+    private static void inject_registerDefaults(Level level, BlockPos pos, BlockState state, CallbackInfoReturnable<Integer> cir) {
         cir.cancel();
         BlazeBurnerBlock.HeatLevel value = state.getValue(BlazeBurnerBlock.HEAT_LEVEL);
         if (value == BlazeBurnerBlock.HeatLevel.NONE) {
-            cir.setReturnValue(-1F);
+            cir.setReturnValue(-1);
             return;
         }
         if (value == HeatLevelEx.HOT_HEATED) {
-            cir.setReturnValue(2F);
+            cir.setReturnValue(2);
             return;
         }
         if(value == BlazeBurnerBlock.HeatLevel.SEETHING){
-            cir.setReturnValue(4F);
+            cir.setReturnValue(4);
             return;
         }
 
         if(value.isAtLeast(HeatLevelEx.OVERLOAD)){
-            cir.setReturnValue(-1F);
+            cir.setReturnValue(-1);
             return;
         }
 
         if (value.isAtLeast(BlazeBurnerBlock.HeatLevel.FADING)) {
-            cir.setReturnValue(1F);
+            cir.setReturnValue(1);
             return;
         }
 
         if(value == HeatLevelEx.DRAGON_BREATH){
-            cir.setReturnValue(1.0F);
+            cir.setReturnValue(1);
             // TODO
             return;
         }
 
-        cir.setReturnValue(0F);
+        cir.setReturnValue(0);
 
     }
 }
