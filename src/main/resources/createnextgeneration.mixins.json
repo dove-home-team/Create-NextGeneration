@@ -19,10 +19,13 @@
         "MixinBlazeBurnerRender",
         "MixinBoilerData",
         "MixinBoilerHeater",
+        "MixinConnectivityHandler",
         "MixinHeatCondition",
         "MixinHeatLevel",
         "MixinProcessingRecipe",
-        "MixinProcessingRecipeJS"
+        "MixinProcessingRecipeJS",
+        "RecipeWrapperAccessor",
+        "TankSegmentAccessor"
     ],
     "injectors": {
         "defaultRequire": 1

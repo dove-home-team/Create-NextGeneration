@@ -1,0 +1,194 @@
+{
+  "variants": {
+    "export=false,facing=down,shape=corner_1": {
+      "model": "createnextgeneration:block/large_basin/block_corner_1",
+      "y": 270
+    },
+    "export=true,facing=down,shape=corner_1": {
+      "model": "createnextgeneration:block/large_basin/block_corner_1",
+      "y": 270
+    },
+    "export=false,facing=north,shape=corner_1": {
+      "model": "createnextgeneration:block/large_basin/block_corner_1"
+    },
+    "export=true,facing=north,shape=corner_1": {
+      "model": "createnextgeneration:block/large_basin/block_corner_1"
+    },
+    "export=false,facing=south,shape=corner_1": {
+      "model": "createnextgeneration:block/large_basin/block_corner_1",
+      "y": 180
+    },
+    "export=true,facing=south,shape=corner_1": {
+      "model": "createnextgeneration:block/large_basin/block_corner_1",
+      "y": 180
+    },
+    "export=false,facing=west,shape=corner_1": {
+      "model": "createnextgeneration:block/large_basin/block_corner_1",
+      "y": 270
+    },
+    "export=true,facing=west,shape=corner_1": {
+      "model": "createnextgeneration:block/large_basin/block_corner_1",
+      "y": 270
+    },
+    "export=false,facing=east,shape=corner_1": {
+      "model": "createnextgeneration:block/large_basin/block_corner_1",
+      "y": 90
+    },
+    "export=true,facing=east,shape=corner_1": {
+      "model": "createnextgeneration:block/large_basin/block_corner_1",
+      "y": 90
+    },
+    "export=false,facing=down,shape=corner_2": {
+      "model": "createnextgeneration:block/large_basin/block_corner_2",
+      "y": 270
+    },
+    "export=true,facing=down,shape=corner_2": {
+      "model": "createnextgeneration:block/large_basin/block_corner_2",
+      "y": 270
+    },
+    "export=false,facing=north,shape=corner_2": {
+      "model": "createnextgeneration:block/large_basin/block_corner_2"
+    },
+    "export=true,facing=north,shape=corner_2": {
+      "model": "createnextgeneration:block/large_basin/block_corner_2"
+    },
+    "export=false,facing=south,shape=corner_2": {
+      "model": "createnextgeneration:block/large_basin/block_corner_2",
+      "y": 180
+    },
+    "export=true,facing=south,shape=corner_2": {
+      "model": "createnextgeneration:block/large_basin/block_corner_2",
+      "y": 180
+    },
+    "export=false,facing=west,shape=corner_2": {
+      "model": "createnextgeneration:block/large_basin/block_corner_2",
+      "y": 270
+    },
+    "export=true,facing=west,shape=corner_2": {
+      "model": "createnextgeneration:block/large_basin/block_corner_2",
+      "y": 270
+    },
+    "export=false,facing=east,shape=corner_2": {
+      "model": "createnextgeneration:block/large_basin/block_corner_2",
+      "y": 90
+    },
+    "export=true,facing=east,shape=corner_2": {
+      "model": "createnextgeneration:block/large_basin/block_corner_2",
+      "y": 90
+    },
+    "export=false,facing=down,shape=side": {
+      "model": "createnextgeneration:block/large_basin/block_side",
+      "y": 270
+    },
+    "export=true,facing=down,shape=side": {
+      "model": "createnextgeneration:block/large_basin/block_side",
+      "y": 270
+    },
+    "export=false,facing=north,shape=side": {
+      "model": "createnextgeneration:block/large_basin/block_side"
+    },
+    "export=true,facing=north,shape=side": {
+      "model": "createnextgeneration:block/large_basin/block_side"
+    },
+    "export=false,facing=south,shape=side": {
+      "model": "createnextgeneration:block/large_basin/block_side",
+      "y": 180
+    },
+    "export=true,facing=south,shape=side": {
+      "model": "createnextgeneration:block/large_basin/block_side",
+      "y": 180
+    },
+    "export=false,facing=west,shape=side": {
+      "model": "createnextgeneration:block/large_basin/block_side",
+      "y": 270
+    },
+    "export=true,facing=west,shape=side": {
+      "model": "createnextgeneration:block/large_basin/block_side",
+      "y": 270
+    },
+    "export=false,facing=east,shape=side": {
+      "model": "createnextgeneration:block/large_basin/block_side",
+      "y": 90
+    },
+    "export=true,facing=east,shape=side": {
+      "model": "createnextgeneration:block/large_basin/block_side",
+      "y": 90
+    },
+    "export=false,facing=down,shape=bottom": {
+      "model": "createnextgeneration:block/large_basin/block_bottom",
+      "y": 270
+    },
+    "export=true,facing=down,shape=bottom": {
+      "model": "createnextgeneration:block/large_basin/block_bottom",
+      "y": 270
+    },
+    "export=false,facing=north,shape=bottom": {
+      "model": "createnextgeneration:block/large_basin/block_bottom"
+    },
+    "export=true,facing=north,shape=bottom": {
+      "model": "createnextgeneration:block/large_basin/block_bottom"
+    },
+    "export=false,facing=south,shape=bottom": {
+      "model": "createnextgeneration:block/large_basin/block_bottom",
+      "y": 180
+    },
+    "export=true,facing=south,shape=bottom": {
+      "model": "createnextgeneration:block/large_basin/block_bottom",
+      "y": 180
+    },
+    "export=false,facing=west,shape=bottom": {
+      "model": "createnextgeneration:block/large_basin/block_bottom",
+      "y": 270
+    },
+    "export=true,facing=west,shape=bottom": {
+      "model": "createnextgeneration:block/large_basin/block_bottom",
+      "y": 270
+    },
+    "export=false,facing=east,shape=bottom": {
+      "model": "createnextgeneration:block/large_basin/block_bottom",
+      "y": 90
+    },
+    "export=true,facing=east,shape=bottom": {
+      "model": "createnextgeneration:block/large_basin/block_bottom",
+      "y": 90
+    },
+    "export=false,facing=down,shape=single": {
+      "model": "createnextgeneration:block/large_basin/block_single",
+      "y": 270
+    },
+    "export=true,facing=down,shape=single": {
+      "model": "createnextgeneration:block/large_basin/block_single",
+      "y": 270
+    },
+    "export=false,facing=north,shape=single": {
+      "model": "createnextgeneration:block/large_basin/block_single"
+    },
+    "export=true,facing=north,shape=single": {
+      "model": "createnextgeneration:block/large_basin/block_single"
+    },
+    "export=false,facing=south,shape=single": {
+      "model": "createnextgeneration:block/large_basin/block_single",
+      "y": 180
+    },
+    "export=true,facing=south,shape=single": {
+      "model": "createnextgeneration:block/large_basin/block_single",
+      "y": 180
+    },
+    "export=false,facing=west,shape=single": {
+      "model": "createnextgeneration:block/large_basin/block_single",
+      "y": 270
+    },
+    "export=true,facing=west,shape=single": {
+      "model": "createnextgeneration:block/large_basin/block_single",
+      "y": 270
+    },
+    "export=false,facing=east,shape=single": {
+      "model": "createnextgeneration:block/large_basin/block_single",
+      "y": 90
+    },
+    "export=true,facing=east,shape=single": {
+      "model": "createnextgeneration:block/large_basin/block_single",
+      "y": 90
+    }
+  }
+}

@@ -4,7 +4,10 @@ import com.simibubi.create.foundation.data.CreateRegistrate;
 import io.github.dovehome.create.next.generation.blockies.CNGBlocks;
 import io.github.dovehome.create.next.generation.blockies.tile.CNGBlockEntityTypes;
 import io.github.dovehome.create.next.generation.config.CreateNextGenerationConfig;
+import io.github.dovehome.create.next.generation.item.CNGCreativeModeTab;
 import io.github.dovehome.create.next.generation.particles.CNGParticleTypes;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.fml.ModLoadingContext;
@@ -19,6 +22,7 @@ import org.slf4j.LoggerFactory;
 public class CreateNextGeneration {
     public static final String MODID = "createnextgeneration";
     public static final Logger logger = LoggerFactory.getLogger(MODID);
+    public static final CreativeModeTab CREATIVE_MODE_TAB = new CNGCreativeModeTab();
 
     private static final CreateRegistrate REGISTRATE = CreateRegistrate.create(MODID);
 
@@ -29,6 +33,8 @@ public class CreateNextGeneration {
     public CreateNextGeneration() {
         FMLJavaModLoadingContext.get().getModEventBus().addListener(this::setup);
 
+
+        REGISTRATE.registerEventListeners(FMLJavaModLoadingContext.get().getModEventBus());
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, CreateNextGenerationConfig.GENERAL_SPEC, "create-next-generation.toml");
 
         // 注册方块和 BlockEntity（使用 Registrate）
