@@ -12,15 +12,15 @@
       "projectName": "Create-NextGeneration",
       "mainClass": "net.neoforged.devlaunch.Main",
       "args": [
-        "@D:\\mc-dev\\Create-NextGeneration\\build\\moddev\\clientRunProgramArgs.txt"
+        "@E:\\minecraft-dev\\Create-NextGeneration\\build\\moddev\\clientRunProgramArgs.txt"
       ],
       "vmArgs": [
-        "@D:\\mc-dev\\Create-NextGeneration\\build\\moddev\\clientRunVmArgs.txt",
-        "-Dfml.modFolders\u003dcreatenextgeneration%%D:\\mc-dev\\Create-NextGeneration\\bin\\main"
+        "@E:\\minecraft-dev\\Create-NextGeneration\\build\\moddev\\clientRunVmArgs.txt",
+        "-Dfml.modFolders\u003dcreatenextgeneration%%E:\\minecraft-dev\\Create-NextGeneration\\bin\\main"
       ],
       "cwd": "${workspaceFolder}\\run",
       "env": {
-        "MOD_CLASSES": "createnextgeneration%%D:\\mc-dev\\Create-NextGeneration\\bin\\main"
+        "MOD_CLASSES": "createnextgeneration%%E:\\minecraft-dev\\Create-NextGeneration\\bin\\main"
       },
       "console": "internalConsole",
       "shortenCommandLine": "none"
@@ -36,15 +36,15 @@
       "projectName": "Create-NextGeneration",
       "mainClass": "net.neoforged.devlaunch.Main",
       "args": [
-        "@D:\\mc-dev\\Create-NextGeneration\\build\\moddev\\dataRunProgramArgs.txt"
+        "@E:\\minecraft-dev\\Create-NextGeneration\\build\\moddev\\dataRunProgramArgs.txt"
       ],
       "vmArgs": [
-        "@D:\\mc-dev\\Create-NextGeneration\\build\\moddev\\dataRunVmArgs.txt",
-        "-Dfml.modFolders\u003dcreatenextgeneration%%D:\\mc-dev\\Create-NextGeneration\\bin\\main"
+        "@E:\\minecraft-dev\\Create-NextGeneration\\build\\moddev\\dataRunVmArgs.txt",
+        "-Dfml.modFolders\u003dcreatenextgeneration%%E:\\minecraft-dev\\Create-NextGeneration\\bin\\main"
       ],
       "cwd": "${workspaceFolder}\\run",
       "env": {
-        "MOD_CLASSES": "createnextgeneration%%D:\\mc-dev\\Create-NextGeneration\\bin\\main"
+        "MOD_CLASSES": "createnextgeneration%%E:\\minecraft-dev\\Create-NextGeneration\\bin\\main"
       },
       "console": "internalConsole",
       "shortenCommandLine": "none"
@@ -60,15 +60,15 @@
       "projectName": "Create-NextGeneration",
       "mainClass": "net.neoforged.devlaunch.Main",
       "args": [
-        "@D:\\mc-dev\\Create-NextGeneration\\build\\moddev\\gameTestServerRunProgramArgs.txt"
+        "@E:\\minecraft-dev\\Create-NextGeneration\\build\\moddev\\gameTestServerRunProgramArgs.txt"
       ],
       "vmArgs": [
-        "@D:\\mc-dev\\Create-NextGeneration\\build\\moddev\\gameTestServerRunVmArgs.txt",
-        "-Dfml.modFolders\u003dcreatenextgeneration%%D:\\mc-dev\\Create-NextGeneration\\bin\\main"
+        "@E:\\minecraft-dev\\Create-NextGeneration\\build\\moddev\\gameTestServerRunVmArgs.txt",
+        "-Dfml.modFolders\u003dcreatenextgeneration%%E:\\minecraft-dev\\Create-NextGeneration\\bin\\main"
       ],
       "cwd": "${workspaceFolder}\\run",
       "env": {
-        "MOD_CLASSES": "createnextgeneration%%D:\\mc-dev\\Create-NextGeneration\\bin\\main"
+        "MOD_CLASSES": "createnextgeneration%%E:\\minecraft-dev\\Create-NextGeneration\\bin\\main"
       },
       "console": "internalConsole",
       "shortenCommandLine": "none"
@@ -84,15 +84,15 @@
       "projectName": "Create-NextGeneration",
       "mainClass": "net.neoforged.devlaunch.Main",
       "args": [
-        "@D:\\mc-dev\\Create-NextGeneration\\build\\moddev\\serverRunProgramArgs.txt"
+        "@E:\\minecraft-dev\\Create-NextGeneration\\build\\moddev\\serverRunProgramArgs.txt"
       ],
       "vmArgs": [
-        "@D:\\mc-dev\\Create-NextGeneration\\build\\moddev\\serverRunVmArgs.txt",
-        "-Dfml.modFolders\u003dcreatenextgeneration%%D:\\mc-dev\\Create-NextGeneration\\bin\\main"
+        "@E:\\minecraft-dev\\Create-NextGeneration\\build\\moddev\\serverRunVmArgs.txt",
+        "-Dfml.modFolders\u003dcreatenextgeneration%%E:\\minecraft-dev\\Create-NextGeneration\\bin\\main"
       ],
       "cwd": "${workspaceFolder}\\run",
       "env": {
-        "MOD_CLASSES": "createnextgeneration%%D:\\mc-dev\\Create-NextGeneration\\bin\\main"
+        "MOD_CLASSES": "createnextgeneration%%E:\\minecraft-dev\\Create-NextGeneration\\bin\\main"
       },
       "console": "internalConsole",
       "shortenCommandLine": "none"

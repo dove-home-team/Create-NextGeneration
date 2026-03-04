@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(openspec list:*)",
+      "Bash(openspec new:*)",
+      "Bash(openspec status:*)",
+      "Bash(openspec instructions:*)",
+      "Bash(openspec-cn list:*)",
+      "Bash(openspec-cn status:*)",
+      "Bash(openspec-cn instructions:*)",
+      "Bash(git ls-tree:*)",
+      "Bash(./gradlew build:*)",
+      "mcp__web-reader__webReader",
+      "Bash(git add:*)",
+      "Bash(./gradlew runData:*)",
+      "WebSearch",
+      "mcp__zread__search_doc",
+      "mcp__zread__get_repo_structure"
+    ]
+  }
+}
