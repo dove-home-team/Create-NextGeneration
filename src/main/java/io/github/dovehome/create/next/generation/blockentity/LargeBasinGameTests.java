@@ -74,6 +74,42 @@ public class LargeBasinGameTests {
         });
     }
 
+    @GameTest(templateNamespace = "forge", template = "empty5x4x5", timeoutTicks = 80)
+    public static void outputsPreferInputInventory(GameTestHelper helper) {
+        placeLargeBasin(helper, DEFAULT_ORIGIN, 2);
+
+        helper.runAtTickTime(5, () -> {
+            LargeBasinBlockEntity controller = requireController(helper, DEFAULT_ORIGIN, 2);
+            boolean accepted = controller.acceptOutputs(java.util.List.of(new ItemStack(Items.CLAY_BALL, 3)), java.util.List.of(), false);
+
+            helper.assertTrue(accepted, "Expected Large Basin to accept item outputs into its inventories");
+            helper.assertTrue(countItems(controller.getInputInventory(), Items.CLAY_BALL) == 3,
+                "Expected clay balls to land in input inventory");
+            helper.assertTrue(countItems(controller.getOutputInventory(), Items.CLAY_BALL) == 0,
+                "Expected output inventory to remain empty when input has space");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(templateNamespace = "forge", template = "empty5x4x5", timeoutTicks = 80)
+    public static void outputsFallbackToOutputInventoryWhenInputIsFull(GameTestHelper helper) {
+        placeLargeBasin(helper, DEFAULT_ORIGIN, 2);
+
+        helper.runAtTickTime(5, () -> {
+            LargeBasinBlockEntity controller = requireController(helper, DEFAULT_ORIGIN, 2);
+            fillInventory(controller.getInputInventory(), new ItemStack(Items.COBBLESTONE, 64));
+
+            boolean accepted = controller.acceptOutputs(java.util.List.of(new ItemStack(Items.CLAY_BALL, 3)), java.util.List.of(), false);
+
+            helper.assertTrue(accepted, "Expected Large Basin to fall back to output inventory when input is full");
+            helper.assertTrue(countItems(controller.getInputInventory(), Items.CLAY_BALL) == 0,
+                "Expected no clay balls to be inserted into a full input inventory");
+            helper.assertTrue(countItems(controller.getOutputInventory(), Items.CLAY_BALL) == 3,
+                "Expected clay balls to be buffered in output inventory when input is full");
+            helper.succeed();
+        });
+    }
+
     private static void placeLargeBasin(GameTestHelper helper, BlockPos origin, int width) {
         for (int xOffset = 0; xOffset < width; xOffset++) {
             for (int zOffset = 0; zOffset < width; zOffset++) {
@@ -174,6 +210,23 @@ public class LargeBasinGameTests {
         int total = 0;
         for (int tank = 0; tank < fluidHandler.getTanks(); tank++) {
             total += fluidHandler.getFluidInTank(tank).getAmount();
+        }
+        return total;
+    }
+
+    private static void fillInventory(net.minecraftforge.items.IItemHandlerModifiable inventory, ItemStack stackTemplate) {
+        for (int slot = 0; slot < inventory.getSlots(); slot++) {
+            inventory.setStackInSlot(slot, stackTemplate.copy());
+        }
+    }
+
+    private static int countItems(net.minecraftforge.items.IItemHandler inventory, net.minecraft.world.item.Item item) {
+        int total = 0;
+        for (int slot = 0; slot < inventory.getSlots(); slot++) {
+            ItemStack stack = inventory.getStackInSlot(slot);
+            if (stack.is(item)) {
+                total += stack.getCount();
+            }
         }
         return total;
     }

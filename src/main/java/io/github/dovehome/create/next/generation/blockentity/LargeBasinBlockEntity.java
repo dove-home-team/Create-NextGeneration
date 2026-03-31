@@ -715,9 +715,7 @@ public class LargeBasinBlockEntity extends BasinBlockEntity implements IHaveGogg
         IFluidHandler targetTank = outputTank.getCapability()
                 .orElse(null);
 
-        if (targetInv == null && !outputItems.isEmpty())
-            return false;
-        if (!acceptItemOutputsIntoBasin(outputItems, simulate, targetInv))
+        if (!acceptInternalItemOutputs(outputItems, simulate))
             return false;
         if (outputFluids.isEmpty())
             return true;
@@ -727,6 +725,50 @@ public class LargeBasinBlockEntity extends BasinBlockEntity implements IHaveGogg
             return false;
 
         return true;
+    }
+
+
+    private boolean acceptInternalItemOutputs(List<ItemStack> outputItems, boolean simulate) {
+        if (outputItems.isEmpty()) {
+            return true;
+        }
+
+        List<ItemStack> remainingItems = getItemInsertionRemainders(outputItems, inputInventory);
+        if (remainingItems.isEmpty()) {
+            return acceptItemOutputsIntoBasin(outputItems, simulate, inputInventory);
+        }
+
+        if (!acceptItemOutputsIntoBasin(remainingItems, true, outputInventory)) {
+            return false;
+        }
+
+        if (simulate) {
+            return true;
+        }
+
+        insertItemOutputsWithFallback(outputItems, inputInventory, outputInventory);
+        return true;
+    }
+
+    private List<ItemStack> getItemInsertionRemainders(List<ItemStack> outputItems, IItemHandler targetInv) {
+        List<ItemStack> remainders = new ArrayList<>();
+        for (ItemStack itemStack : outputItems) {
+            ItemStack remainder = ItemHandlerHelper.insertItemStacked(targetInv, itemStack.copy(), true);
+            if (!remainder.isEmpty()) {
+                remainders.add(remainder);
+            }
+        }
+        return remainders;
+    }
+
+    private void insertItemOutputsWithFallback(List<ItemStack> outputItems, IItemHandler primaryTarget,
+                                               IItemHandler fallbackTarget) {
+        for (ItemStack itemStack : outputItems) {
+            ItemStack remainder = ItemHandlerHelper.insertItemStacked(primaryTarget, itemStack.copy(), false);
+            if (!remainder.isEmpty()) {
+                ItemHandlerHelper.insertItemStacked(fallbackTarget, remainder, false);
+            }
+        }
     }
 
 
