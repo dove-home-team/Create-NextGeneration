@@ -2,6 +2,7 @@ package io.github.dovehome.create.next.generation.mixin;
 
 
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+import com.simibubi.create.content.kinetics.mixer.MechanicalMixerBlockEntity;
 import com.simibubi.create.content.processing.basin.BasinBlockEntity;
 import com.simibubi.create.content.processing.basin.BasinOperatingBlockEntity;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
@@ -68,7 +69,27 @@ public abstract class MixinBasinOperatingBlockEntity extends KineticBlockEntity 
             return;
         }
 
-        cir.setReturnValue(LargeBasinRecipeSelection.prioritizePureFluidRecipes(cir.getReturnValue()));
+        List<Recipe<?>> prioritizedRecipes = LargeBasinRecipeSelection.prioritizePureFluidRecipes(cir.getReturnValue());
+        if (!((Object) this instanceof MechanicalMixerBlockEntity mixer)) {
+            cir.setReturnValue(prioritizedRecipes);
+            return;
+        }
+
+        LargeBasinBlockEntity controller = ((LargeBasinBlockEntity) basin).getControllerBE();
+        if (controller == null || controller.getWidth() <= 1 || prioritizedRecipes.size() <= 1
+                || LargeBasinRecipeSelection.hasFilterSet(controller)) {
+            cir.setReturnValue(prioritizedRecipes);
+            return;
+        }
+
+        List<BlockPos> mixerPositions = LargeBasinRecipeSelection.findMixerPositions(mixer.getLevel(), controller);
+        int mixerIndex = LargeBasinRecipeSelection.getMixerIndex(mixerPositions, mixer.getBlockPos());
+        if (mixerPositions.size() <= 1 || mixerIndex < 0) {
+            cir.setReturnValue(prioritizedRecipes);
+            return;
+        }
+
+        cir.setReturnValue(LargeBasinRecipeSelection.distributeRecipesForMixer(prioritizedRecipes, mixerIndex));
     }
 
 }

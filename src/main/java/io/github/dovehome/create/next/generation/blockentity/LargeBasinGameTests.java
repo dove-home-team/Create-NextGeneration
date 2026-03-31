@@ -1,5 +1,6 @@
 package io.github.dovehome.create.next.generation.blockentity;
 
+import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.processing.basin.BasinRecipe;
 import com.simibubi.create.content.processing.recipe.HeatCondition;
 import com.simibubi.create.content.processing.recipe.ProcessingOutput;
@@ -144,6 +145,43 @@ public class LargeBasinGameTests {
             "Expected item-mixing basin recipe not to be recognized as pure fluid");
         helper.assertTrue(sortedRecipes.get(0) == pureFluidRecipe,
             "Expected pure fluid recipe to be prioritized ahead of item-mixing recipe");
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = "forge", template = "empty5x4x5", timeoutTicks = 20)
+    public static void multipleMixersRotateRecipePriorityAcrossLargeBasin(GameTestHelper helper) {
+        placeLargeBasin(helper, DEFAULT_ORIGIN, 2);
+        helper.setBlock(DEFAULT_ORIGIN.above(2), AllBlocks.MECHANICAL_MIXER.getDefaultState());
+        helper.setBlock(DEFAULT_ORIGIN.offset(1, 2, 0), AllBlocks.MECHANICAL_MIXER.getDefaultState());
+
+        LargeBasinBlockEntity controller = requireController(helper, DEFAULT_ORIGIN, 2);
+        List<BlockPos> mixerPositions = LargeBasinRecipeSelection.findMixerPositions(helper.getLevel(), controller);
+
+        helper.assertTrue(mixerPositions.size() == 2,
+            "Expected to find 2 mechanical mixers above the Large Basin, got " + mixerPositions.size());
+
+        BasinRecipe firstRecipe = basinRecipe("first_recipe",
+            List.of(),
+            List.of(),
+            List.of(FluidIngredient.fromFluid(Fluids.WATER, 250)),
+            List.of(new FluidStack(Fluids.LAVA, 250)));
+        BasinRecipe secondRecipe = basinRecipe("second_recipe",
+            List.of(Ingredient.of(Items.IRON_INGOT)),
+            List.of(),
+            List.of(FluidIngredient.fromFluid(Fluids.WATER, 250)),
+            List.of(new FluidStack(Fluids.LAVA, 250)));
+        List<Recipe<?>> prioritizedRecipes = LargeBasinRecipeSelection.prioritizePureFluidRecipes(
+            new ArrayList<>(List.of(secondRecipe, firstRecipe)));
+
+        List<Recipe<?>> firstMixerRecipes = LargeBasinRecipeSelection.distributeRecipesForMixer(prioritizedRecipes,
+            LargeBasinRecipeSelection.getMixerIndex(mixerPositions, mixerPositions.get(0)));
+        List<Recipe<?>> secondMixerRecipes = LargeBasinRecipeSelection.distributeRecipesForMixer(prioritizedRecipes,
+            LargeBasinRecipeSelection.getMixerIndex(mixerPositions, mixerPositions.get(1)));
+
+        helper.assertTrue(firstMixerRecipes.get(0) == firstRecipe,
+            "Expected the first mixer to keep the first prioritized recipe");
+        helper.assertTrue(secondMixerRecipes.get(0) == secondRecipe,
+            "Expected the second mixer to rotate to the next recipe when multiple candidates exist");
         helper.succeed();
     }
 
