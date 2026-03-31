@@ -1,12 +1,21 @@
 package io.github.dovehome.create.next.generation.blockentity;
 
+import com.simibubi.create.content.processing.basin.BasinRecipe;
+import com.simibubi.create.content.processing.recipe.HeatCondition;
+import com.simibubi.create.content.processing.recipe.ProcessingOutput;
+import com.simibubi.create.content.processing.recipe.ProcessingRecipeBuilder;
+import com.simibubi.create.foundation.fluid.FluidIngredient;
 import io.github.dovehome.create.next.generation.CNGBlocks;
 import io.github.dovehome.create.next.generation.CreateNextGeneration;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.NonNullList;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.material.Fluids;
@@ -15,6 +24,9 @@ import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @GameTestHolder(CreateNextGeneration.MODID)
 @PrefixGameTestTemplate(false)
@@ -108,6 +120,31 @@ public class LargeBasinGameTests {
                 "Expected clay balls to be buffered in output inventory when input is full");
             helper.succeed();
         });
+    }
+
+    @GameTest(templateNamespace = "forge", template = "empty5x4x5", timeoutTicks = 20)
+    public static void prioritizesPureFluidRecipesBeforeItemMixing(GameTestHelper helper) {
+        BasinRecipe itemRecipe = basinRecipe("item_first",
+            List.of(Ingredient.of(Items.IRON_INGOT)),
+            List.of(),
+            List.of(FluidIngredient.fromFluid(Fluids.WATER, 250)),
+            List.of(new FluidStack(Fluids.LAVA, 250)));
+        BasinRecipe pureFluidRecipe = basinRecipe("pure_fluid",
+            List.of(),
+            List.of(),
+            List.of(FluidIngredient.fromFluid(Fluids.WATER, 250)),
+            List.of(new FluidStack(Fluids.LAVA, 250)));
+
+        List<Recipe<?>> sortedRecipes = LargeBasinRecipeSelection.prioritizePureFluidRecipes(
+            new ArrayList<>(List.of(itemRecipe, pureFluidRecipe)));
+
+        helper.assertTrue(LargeBasinRecipeSelection.isPureFluidRecipe(pureFluidRecipe),
+            "Expected fluid-only basin recipe to be recognized as pure fluid");
+        helper.assertTrue(!LargeBasinRecipeSelection.isPureFluidRecipe(itemRecipe),
+            "Expected item-mixing basin recipe not to be recognized as pure fluid");
+        helper.assertTrue(sortedRecipes.get(0) == pureFluidRecipe,
+            "Expected pure fluid recipe to be prioritized ahead of item-mixing recipe");
+        helper.succeed();
     }
 
     private static void placeLargeBasin(GameTestHelper helper, BlockPos origin, int width) {
@@ -229,5 +266,33 @@ public class LargeBasinGameTests {
             }
         }
         return total;
+    }
+
+    private static BasinRecipe basinRecipe(String path,
+                                           List<Ingredient> itemIngredients,
+                                           List<ProcessingOutput> itemOutputs,
+                                           List<FluidIngredient> fluidIngredients,
+                                           List<FluidStack> fluidOutputs) {
+        ProcessingRecipeBuilder<BasinRecipe> builder = new ProcessingRecipeBuilder<>(BasinRecipe::new,
+            new ResourceLocation(CreateNextGeneration.MODID, path));
+
+        NonNullList<Ingredient> builtItemIngredients = NonNullList.create();
+        builtItemIngredients.addAll(itemIngredients);
+        builder.withItemIngredients(builtItemIngredients);
+
+        NonNullList<ProcessingOutput> builtItemOutputs = NonNullList.create();
+        builtItemOutputs.addAll(itemOutputs);
+        builder.withItemOutputs(builtItemOutputs);
+
+        NonNullList<FluidIngredient> builtFluidIngredients = NonNullList.create();
+        builtFluidIngredients.addAll(fluidIngredients);
+        builder.withFluidIngredients(builtFluidIngredients);
+
+        NonNullList<FluidStack> builtFluidOutputs = NonNullList.create();
+        builtFluidOutputs.addAll(fluidOutputs);
+        builder.withFluidOutputs(builtFluidOutputs);
+
+        builder.requiresHeat(HeatCondition.NONE);
+        return builder.build();
     }
 }
