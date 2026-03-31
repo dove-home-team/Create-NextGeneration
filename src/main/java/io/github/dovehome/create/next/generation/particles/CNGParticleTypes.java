@@ -1,13 +1,10 @@
 package io.github.dovehome.create.next.generation.particles;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.FlameParticle;
-import net.minecraft.client.particle.ParticleEngine;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
@@ -18,19 +15,17 @@ public class CNGParticleTypes {
 
     private static final DeferredRegister<ParticleType<?>> PARTICLE_TYPES = DeferredRegister.create(ForgeRegistries.PARTICLE_TYPES, MODID);
 
-    public static void init() {
-        PARTICLE_TYPES.register(FMLJavaModLoadingContext.get().getModEventBus());
+    public static void init(IEventBus modEventBus) {
+        PARTICLE_TYPES.register(modEventBus);
     }
 
     public static void registerFactory(RegisterParticleProvidersEvent event) {
-        ParticleEngine particles = Minecraft.getInstance().particleEngine;
-
-        particles.register(HOT_HEATED_BURNER_FLAME.get(), FlameParticle.Provider::new);
-        particles.register(OVERLOAD_BURNER_FLAME.get(), FlameParticle.Provider::new);
-        particles.register(COLLAPSE_BURNER_FLAME.get(), FlameParticle.Provider::new);
-        particles.register(GENTLY_BURNER_FLAME.get(), FlameParticle.Provider::new);
-        particles.register(GHOST_BURNER_FLAME.get(), FlameParticle.Provider::new);
-        particles.register(DRAGON_BREATH_BURNER_FLAME.get(), FlameParticle.Provider::new);
+        event.registerSpriteSet(HOT_HEATED_BURNER_FLAME.get(), FlameParticle.Provider::new);
+        event.registerSpriteSet(OVERLOAD_BURNER_FLAME.get(), FlameParticle.Provider::new);
+        event.registerSpriteSet(COLLAPSE_BURNER_FLAME.get(), FlameParticle.Provider::new);
+        event.registerSpriteSet(GENTLY_BURNER_FLAME.get(), FlameParticle.Provider::new);
+        event.registerSpriteSet(GHOST_BURNER_FLAME.get(), FlameParticle.Provider::new);
+        event.registerSpriteSet(DRAGON_BREATH_BURNER_FLAME.get(), FlameParticle.Provider::new);
     }
     public static final RegistryObject<SimpleParticleType> HOT_HEATED_BURNER_FLAME = PARTICLE_TYPES.register("hot_heated_burner_flame", () -> new SimpleParticleType(false));
     public static final RegistryObject<SimpleParticleType> OVERLOAD_BURNER_FLAME = PARTICLE_TYPES.register("overload_burner_flame", () -> new SimpleParticleType(false));

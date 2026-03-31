@@ -1,7 +1,7 @@
 package io.github.dovehome.create.next.generation;
 
 import com.simibubi.create.AllShapes;
-import com.simibubi.create.foundation.utility.VoxelShaper;
+import net.createmod.catnip.math.VoxelShaper;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -11,7 +11,7 @@ public class CNGShapes {
         return new AllShapes.Builder(Block.box(x1, y1, z1, x2, y2, z2));
     }
 
-    public static final VoxelShaper
+    public static final net.createmod.catnip.math.VoxelShaper
             BASIN_BLOCK_SHAPE_CORNER = shape(0, 2, 0, 16, 16, 16).erase(2, 2, 2, 16, 16, 16)
             .add(2, 0, 2, 16, 2, 16)
             .forDirectional(Direction.NORTH);

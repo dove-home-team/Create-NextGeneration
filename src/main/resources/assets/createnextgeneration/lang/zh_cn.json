@@ -1,4 +1,7 @@
 {
+  "itemGroup.createnextgeneration": "创想次世代",
+  "block.createnextgeneration.large_basin": "大型工作盆",
+
   "createnextgeneration.gui.goggles.burner_stat": "燃烧室状态：%1$s",
   "createnextgeneration.gui.goggles.burner_stat.none": "空",
   "createnextgeneration.gui.goggles.burner_stat.smouldering": "阴燃",

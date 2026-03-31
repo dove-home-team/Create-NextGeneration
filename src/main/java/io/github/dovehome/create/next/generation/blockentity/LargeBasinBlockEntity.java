@@ -1,7 +1,7 @@
 package io.github.dovehome.create.next.generation.blockentity;
 
 import com.simibubi.create.api.connectivity.ConnectivityHandler;
-import com.simibubi.create.content.equipment.goggles.IHaveGoggleInformation;
+import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.content.kinetics.belt.behaviour.DirectBeltInputBehaviour;
 import com.simibubi.create.content.kinetics.mixer.MechanicalMixerBlockEntity;
 import com.simibubi.create.content.processing.basin.BasinBlock;
@@ -14,9 +14,7 @@ import com.simibubi.create.foundation.blockEntity.behaviour.fluid.SmartFluidTank
 import com.simibubi.create.foundation.blockEntity.behaviour.inventory.InvManipulationBehaviour;
 import com.simibubi.create.foundation.fluid.CombinedTankWrapper;
 import com.simibubi.create.foundation.item.SmartInventory;
-import com.simibubi.create.foundation.utility.Couple;
-import com.simibubi.create.foundation.utility.VecHelper;
-import io.github.dovehome.create.next.generation.CreateNextGeneration;
+import net.createmod.catnip.math.VecHelper;
 import io.github.dovehome.create.next.generation.block.LargeBasinBlock;
 import io.github.dovehome.create.next.generation.blockentity.behaviour.LargeBasinFluidBehaviour;
 import io.github.dovehome.create.next.generation.mixin.RecipeWrapperAccessor;
@@ -26,27 +24,28 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.fluids.capability.templates.FluidTank;
 import net.minecraftforge.items.*;
 import net.minecraftforge.items.wrapper.CombinedInvWrapper;
-import org.jetbrains.annotations.NotNull;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
-import static java.lang.Math.abs;
-
 public class LargeBasinBlockEntity extends BasinBlockEntity implements IHaveGoggleInformation, IMultiBlockEntityContainer {
+    private static final int DEFAULT_BASIN_SLOTS = 9;
+
     public LargeBasinBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
         refreshCapability();
@@ -63,7 +62,7 @@ public class LargeBasinBlockEntity extends BasinBlockEntity implements IHaveGogg
     protected BlockPos controller;
     protected BlockPos lastKnownPos;
     protected boolean updateConnectivity;
-    protected int width;
+    protected int width = 1;
 
     private FilteringBehaviour filtering;
     private boolean filteringEnabled = false;
@@ -99,7 +98,6 @@ public class LargeBasinBlockEntity extends BasinBlockEntity implements IHaveGogg
             return;
         this.controller = pos;
 
-        CreateNextGeneration.logger.info("setController: {}", pos);
         refreshCapability();
         setChanged();
         sendData();
@@ -114,16 +112,18 @@ public class LargeBasinBlockEntity extends BasinBlockEntity implements IHaveGogg
         return getter.apply(controllerBE);
     }
 
+    private IFluidHandler createCombinedTankHandler(LargeBasinBlockEntity basin) {
+        LazyOptional<? extends IFluidHandler> inputCap = basin.inputTank.getCapability();
+        LazyOptional<? extends IFluidHandler> outputCap = basin.outputTank.getCapability();
+        return new CombinedTankWrapper(outputCap.orElse(null), inputCap.orElse(null));
+    }
+
     private void refreshCapability() {
 
         LazyOptional<IItemHandlerModifiable> oldItem = itemCapability;
         LazyOptional<IFluidHandler> oldFluid = fluidCapability;
         itemCapability = LazyOptional.of(() -> getControllerProp(be -> new CombinedInvWrapper(be.inputInventory, be.outputInventory), () -> new ItemStackHandler(0)));
-        fluidCapability = LazyOptional.of(() -> getControllerProp(be -> {
-            LazyOptional<? extends IFluidHandler> inputCap = inputTank.getCapability();
-            LazyOptional<? extends IFluidHandler> outputCap = outputTank.getCapability();
-            return new CombinedTankWrapper(inputCap.orElse(null), outputCap.orElse(null));
-        }, () -> new FluidTank(0)));
+        fluidCapability = LazyOptional.of(() -> getControllerProp(this::createCombinedTankHandler, () -> new FluidTank(0)));
         if (oldItem != null) {
             oldItem.invalidate();
         }
@@ -132,26 +132,188 @@ public class LargeBasinBlockEntity extends BasinBlockEntity implements IHaveGogg
         }
     }
 
-    private void applyTankSize(SmartFluidTankBehaviour tank, int size) {
-        ((LargeBasinFluidBehaviour) tank).resize(2 * size, 1000 * size);
-        tank.forEach(s -> {
-            FluidTank fluidTank = ((TankSegmentAccessor) s).getTank();
-            int overflow = fluidTank.getFluidAmount() - fluidTank.getCapacity();
-            if (overflow > 0)
-                fluidTank.drain(overflow, IFluidHandler.FluidAction.EXECUTE);
+    private int getInventorySizeForWidth(int width) {
+        return switch (Math.max(1, width)) {
+            case 1 -> DEFAULT_BASIN_SLOTS;
+            case 2 -> 16;
+            default -> 24;
+        };
+    }
+
+    private List<ItemStack> copyInventoryContents(ItemStackHandler handler) {
+        List<ItemStack> items = new ArrayList<>(handler.getSlots());
+        for (int slot = 0; slot < handler.getSlots(); slot++) {
+            items.add(handler.getStackInSlot(slot).copy());
+        }
+        return items;
+    }
+
+    private void restoreInventoryContents(ItemStackHandler handler, List<ItemStack> stacks) {
+        for (int slot = 0; slot < handler.getSlots(); slot++) {
+            handler.setStackInSlot(slot, ItemStack.EMPTY);
+        }
+
+        for (ItemStack stack : stacks) {
+            if (stack.isEmpty()) {
+                continue;
+            }
+
+            ItemStack remainder = ItemHandlerHelper.insertItemStacked(handler, stack.copy(), false);
+            if (!remainder.isEmpty() && level != null && !level.isClientSide) {
+                Block.popResource(level, worldPosition, remainder);
+            }
+        }
+    }
+
+    private void applyTankSize(SmartFluidTankBehaviour tank, int width) {
+        ((LargeBasinFluidBehaviour) tank).resize(2 * Math.max(1, width), 1000 * Math.max(1, width));
+    }
+
+    private void applyInvSize(SmartInventory inv, int width) {
+        IItemHandlerModifiable itemHandler = ((RecipeWrapperAccessor) inv).getInv();
+        if (!(itemHandler instanceof ItemStackHandler stackHandler)) {
+            return;
+        }
+
+        List<ItemStack> contents = copyInventoryContents(stackHandler);
+        stackHandler.setSize(getInventorySizeForWidth(width));
+        restoreInventoryContents(stackHandler, contents);
+    }
+
+    public void applyBasinSize(int width) {
+        int effectiveWidth = Math.max(1, width);
+        applyTankSize(inputTank, effectiveWidth);
+        applyTankSize(outputTank, effectiveWidth);
+        applyInvSize(inputInventory, effectiveWidth);
+        applyInvSize(outputInventory, effectiveWidth);
+
+    }
+
+    private List<FluidStack> copyFluidContents(SmartFluidTankBehaviour tank) {
+        List<FluidStack> fluids = new ArrayList<>();
+        tank.forEach(segment -> {
+            FluidStack fluid = ((TankSegmentAccessor) segment).getTank().getFluid().copy();
+            if (!fluid.isEmpty()) {
+                fluids.add(fluid);
+            }
+        });
+        return fluids;
+    }
+
+    private void clearFluidContents(SmartFluidTankBehaviour tank) {
+        tank.forEach(segment -> {
+            FluidTank fluidTank = ((TankSegmentAccessor) segment).getTank();
+            fluidTank.setFluid(FluidStack.EMPTY);
         });
     }
 
-    private void applyInvSize(SmartInventory inv, int size) {
-        IItemHandlerModifiable itemHandler = ((RecipeWrapperAccessor) inv).getInv();
-        ((ItemStackHandler) itemHandler).setSize(size * 9);
+    private void restoreFluidContents(SmartFluidTankBehaviour tank, List<FluidStack> fluids, boolean allowInsertion) {
+        if (allowInsertion) {
+            tank.allowInsertion();
+        }
+
+        clearFluidContents(tank);
+        IFluidHandler handler = tank.getCapability().orElse(null);
+        if (handler != null) {
+            for (FluidStack fluid : fluids) {
+                if (fluid.isEmpty()) {
+                    continue;
+                }
+
+                int filled = handler instanceof SmartFluidTankBehaviour.InternalFluidHandler internalHandler
+                        ? internalHandler.forceFill(fluid.copy(), IFluidHandler.FluidAction.EXECUTE)
+                        : handler.fill(fluid.copy(), IFluidHandler.FluidAction.EXECUTE);
+                if (filled != fluid.getAmount()) {
+                    break;
+                }
+            }
+        }
+
+        if (allowInsertion) {
+            tank.forbidInsertion();
+        }
     }
 
-    public void applyBasinSize(int blocks) {
-        applyTankSize(inputTank, blocks);
-        applyTankSize(outputTank, blocks);
-        applyInvSize(inputInventory, blocks);
-        applyInvSize(outputInventory, blocks);
+    private BasinSnapshot createSnapshot() {
+        return new BasinSnapshot(
+                copyInventoryContents((ItemStackHandler) ((RecipeWrapperAccessor) inputInventory).getInv()),
+                copyInventoryContents((ItemStackHandler) ((RecipeWrapperAccessor) outputInventory).getInv()),
+                copyFluidContents(inputTank),
+                copyFluidContents(outputTank)
+        );
+    }
+
+    private void restoreSnapshot(BasinSnapshot snapshot) {
+        restoreInventoryContents((ItemStackHandler) ((RecipeWrapperAccessor) inputInventory).getInv(), snapshot.inputItems());
+
+        outputInventory.allowInsertion();
+        restoreInventoryContents((ItemStackHandler) ((RecipeWrapperAccessor) outputInventory).getInv(), snapshot.outputItems());
+        outputInventory.forbidInsertion();
+
+        restoreFluidContents(inputTank, snapshot.inputFluids(), false);
+        restoreFluidContents(outputTank, snapshot.outputFluids(), true);
+
+        notifyChangeOfContents();
+    }
+
+    private static int comparePositions(BlockPos first, BlockPos second) {
+        if (first.getX() != second.getX()) {
+            return Integer.compare(first.getX(), second.getX());
+        }
+        if (first.getZ() != second.getZ()) {
+            return Integer.compare(first.getZ(), second.getZ());
+        }
+        return Integer.compare(first.getY(), second.getY());
+    }
+
+    public RemovedControllerData prepareControllerRemoval() {
+        LargeBasinBlockEntity controllerBE = getControllerBE();
+        if (controllerBE == null || !controllerBE.isController() || controllerBE.width <= 1 || controllerBE.level == null) {
+            return null;
+        }
+
+        BlockPos successor = null;
+        for (int xOffset = 0; xOffset < controllerBE.width; xOffset++) {
+            for (int zOffset = 0; zOffset < controllerBE.width; zOffset++) {
+                BlockPos candidate = controllerBE.worldPosition.offset(xOffset, 0, zOffset);
+                if (candidate.equals(worldPosition)) {
+                    continue;
+                }
+                if (!(controllerBE.level.getBlockEntity(candidate) instanceof LargeBasinBlockEntity)) {
+                    continue;
+                }
+                if (successor == null || comparePositions(candidate, successor) < 0) {
+                    successor = candidate;
+                }
+            }
+        }
+
+        if (successor == null) {
+            return null;
+        }
+
+        return new RemovedControllerData(successor, controllerBE.createSnapshot());
+    }
+
+    public static void restoreAfterControllerRemoval(Level level, RemovedControllerData data) {
+        if (data == null || level.isClientSide) {
+            return;
+        }
+
+        BlockEntity successorBE = level.getBlockEntity(data.successor());
+        if (!(successorBE instanceof LargeBasinBlockEntity successor)) {
+            return;
+        }
+
+        successor.updateConnectivity();
+        LargeBasinBlockEntity newController = successor.getControllerBE();
+        if (newController == null) {
+            return;
+        }
+
+        newController.restoreSnapshot(data.snapshot());
+        newController.setChanged();
+        newController.sendData();
 
     }
 
@@ -192,10 +354,9 @@ public class LargeBasinBlockEntity extends BasinBlockEntity implements IHaveGogg
 
     @Override
     public void notifyMultiUpdated() {
-        BlockState state = this.getBlockState();
         formLargeBasin();
-//        onFluidStackChanged(tankInventory.getFluid());
         applyBasinSize(width);
+        refreshCapability();
         setChanged();
 
 
@@ -208,21 +369,11 @@ public class LargeBasinBlockEntity extends BasinBlockEntity implements IHaveGogg
 
     @Override
     public void lazyTick() {
-
-
-        BlockEntity blockEntity = level.getBlockEntity(worldPosition.above(2));
-        if (!(blockEntity instanceof MechanicalMixerBlockEntity)) {
-            setAreFluidsMoving(false);
-            return;
-        }
-
-        MechanicalMixerBlockEntity mixer = (MechanicalMixerBlockEntity) blockEntity;
-        setAreFluidsMoving(mixer.running && mixer.runningTicks <= 20);
+        super.lazyTick();
     }
 
-    @NotNull
     @Override
-    public <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, Direction side) {
+    public <T> LazyOptional<T> getCapability(net.minecraftforge.common.capabilities.Capability<T> cap, Direction side) {
         if (!itemCapability.isPresent() || !fluidCapability.isPresent()) {
             refreshCapability();
         }
@@ -303,26 +454,17 @@ public class LargeBasinBlockEntity extends BasinBlockEntity implements IHaveGogg
     @Override
     public void tick() {
         super.tick();
-//        if (syncCooldown > 0) {
-//            syncCooldown--;
-//            if (syncCooldown == 0 && queuedSync)
-//                sendData();
-//        }
 
         if (lastKnownPos == null)
             lastKnownPos = getBlockPos();
-
-//        else if (!lastKnownPos.equals(worldPosition) && worldPosition != null) {
-//            onPositionChanged();
-//            return;
-//        }
+        else if (!lastKnownPos.equals(worldPosition) && worldPosition != null) {
+            removeController(true);
+            lastKnownPos = worldPosition;
+            return;
+        }
 
         if (updateConnectivity)
             updateConnectivity();
-//        if (fluidLevel != null)
-//            fluidLevel.tickChaser();
-//        if (isController())
-//            boiler.tick(this);
     }
 
     public void updateConnectivity() {
@@ -426,6 +568,7 @@ public class LargeBasinBlockEntity extends BasinBlockEntity implements IHaveGogg
         updateConnectivity = compound.contains("Uninitialized");
         controller = null;
         lastKnownPos = null;
+        width = 1;
 
 
         if (compound.contains("LastKnownPos"))
@@ -498,6 +641,16 @@ public class LargeBasinBlockEntity extends BasinBlockEntity implements IHaveGogg
     }
 
     @Override
+    public SmartInventory getOutputInventory() {
+        return getControllerProp(be -> be.outputInventory, () -> this.outputInventory);
+    }
+
+    @Override
+    public boolean canContinueProcessing() {
+        return getControllerProp(BasinBlockEntity::canContinueProcessing, () -> true);
+    }
+
+    @Override
     public boolean acceptOutputs(List<ItemStack> outputItems, List<FluidStack> outputFluids, boolean simulate) {
         if(!isController()) {
             LargeBasinBlockEntity controllerBE = getControllerBE();
@@ -520,45 +673,43 @@ public class LargeBasinBlockEntity extends BasinBlockEntity implements IHaveGogg
         if (!(blockState.getBlock() instanceof LargeBasinBlock))
             return false;
 
-        // TODO: auto export
-//        Direction direction = blockState.getValue(BasinBlock.FACING);
-//        if (direction != Direction.DOWN) {
-//
-//            BlockEntity be = level.getBlockEntity(worldPosition.below()
-//                    .relative(direction));
-//
-//            InvManipulationBehaviour inserter =
-//                    be == null ? null : BlockEntityBehaviour.get(level, be.getBlockPos(), InvManipulationBehaviour.TYPE);
-//            IItemHandler targetInv = be == null ? null
-//                    : be.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, direction.getOpposite())
-//                    .orElse(inserter == null ? null : inserter.getInventory());
-//            IFluidHandler targetTank = be == null ? null
-//                    : be.getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, direction.getOpposite())
-//                    .orElse(null);
-//            boolean externalTankNotPresent = targetTank == null;
-//
-//            if (!outputItems.isEmpty() && targetInv == null)
-//                return false;
-//            if (!outputFluids.isEmpty() && externalTankNotPresent) {
-//                // Special case - fluid outputs but output only accepts items
-//                targetTank = outputTank.getCapability()
-//                        .orElse(null);
-//                if (targetTank == null)
-//                    return false;
-//                if (!acceptFluidOutputsIntoBasin(outputFluids, simulate, targetTank))
-//                    return false;
-//            }
-//
-//            if (simulate)
-//                return true;
-//            for (ItemStack itemStack : outputItems) {
-//                spoutputBuffer.add(itemStack.copy());
-//            }
-//            if (!externalTankNotPresent)
-//                for (FluidStack fluidStack : outputFluids)
-//                    spoutputFluidBuffer.add(fluidStack.copy());
-//            return true;
-//        }
+        Direction direction = blockState.getValue(LargeBasinBlock.FACING);
+        if (direction != Direction.DOWN) {
+
+            BlockEntity be = level.getBlockEntity(worldPosition.below()
+                    .relative(direction));
+
+            InvManipulationBehaviour inserter =
+                    be == null ? null : BlockEntityBehaviour.get(level, be.getBlockPos(), InvManipulationBehaviour.TYPE);
+            IItemHandler targetInv = be == null ? null
+                    : be.getCapability(ForgeCapabilities.ITEM_HANDLER, direction.getOpposite())
+                    .orElse(inserter == null ? null : inserter.getInventory());
+            IFluidHandler targetTank = be == null ? null
+                    : be.getCapability(ForgeCapabilities.FLUID_HANDLER, direction.getOpposite())
+                    .orElse(null);
+            boolean externalTankNotPresent = targetTank == null;
+
+            if (!outputItems.isEmpty() && targetInv == null)
+                return false;
+            if (!outputFluids.isEmpty() && externalTankNotPresent) {
+                targetTank = outputTank.getCapability()
+                        .orElse(null);
+                if (targetTank == null)
+                    return false;
+                if (!acceptFluidOutputsIntoBasin(outputFluids, simulate, targetTank))
+                    return false;
+            }
+
+            if (simulate)
+                return true;
+            for (ItemStack itemStack : outputItems)
+                if (!itemStack.isEmpty())
+                    spoutputBuffer.add(itemStack.copy());
+            if (!externalTankNotPresent)
+                for (FluidStack fluidStack : outputFluids)
+                    spoutputFluidBuffer.add(fluidStack.copy());
+            return true;
+        }
 
         IItemHandler targetInv = outputInventory;
         IFluidHandler targetTank = outputTank.getCapability()
@@ -600,6 +751,13 @@ public class LargeBasinBlockEntity extends BasinBlockEntity implements IHaveGogg
                 return false;
         }
         return true;
+    }
+
+    public record BasinSnapshot(List<ItemStack> inputItems, List<ItemStack> outputItems,
+                                List<FluidStack> inputFluids, List<FluidStack> outputFluids) {
+    }
+
+    public record RemovedControllerData(BlockPos successor, BasinSnapshot snapshot) {
     }
 
 }

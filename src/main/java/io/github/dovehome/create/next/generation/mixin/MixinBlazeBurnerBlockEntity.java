@@ -44,7 +44,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
 
 import java.util.List;
-import java.util.Random;
 
 @Mixin(value = BlazeBurnerBlockEntity.class, remap = false)
 public abstract class MixinBlazeBurnerBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, IBlazeBurnerBlockEntityExt {
@@ -207,7 +206,7 @@ public abstract class MixinBlazeBurnerBlockEntity extends SmartBlockEntity imple
                 case OVERLOAD -> particleType = CNGParticleTypes.OVERLOAD_BURNER_FLAME.get();
                 case DRAGON_BREATH -> particleType = CNGParticleTypes.DRAGON_BREATH_BURNER_FLAME.get();
                 case GHOST -> particleType = CNGParticleTypes.GHOST_BURNER_FLAME.get();
-                case GENTLY_PERMANENT -> particleType = CNGParticleTypes.GENTLY_BURNER_FLAME.get();
+                case GENTLY_PERMANENT, GENTLY_TEMPORARY -> particleType = CNGParticleTypes.GENTLY_BURNER_FLAME.get();
                 case COLLAPSE -> particleType = CNGParticleTypes.COLLAPSE_BURNER_FLAME.get();
                 case SUPER_HEATED -> particleType = CNGParticleTypes.HOT_HEATED_BURNER_FLAME.get();
             }
@@ -350,6 +349,9 @@ public abstract class MixinBlazeBurnerBlockEntity extends SmartBlockEntity imple
                     notifyUpdate();
                     creative$generation$updateAndPlaySound();
                 }
+
+                cir.setReturnValue(true);
+                cir.cancel();
 
 
             }

@@ -1,0 +1,180 @@
+package io.github.dovehome.create.next.generation.blockentity;
+
+import io.github.dovehome.create.next.generation.CNGBlocks;
+import io.github.dovehome.create.next.generation.CreateNextGeneration;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.capability.IFluidHandler;
+import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.PrefixGameTestTemplate;
+
+@GameTestHolder(CreateNextGeneration.MODID)
+@PrefixGameTestTemplate(false)
+public class LargeBasinGameTests {
+    private static final BlockPos DEFAULT_ORIGIN = new BlockPos(1, 1, 1);
+
+    @GameTest(templateNamespace = "forge", template = "empty5x4x5", timeoutTicks = 80)
+    public static void formsTwoByTwoAndExpandsStorage(GameTestHelper helper) {
+        placeLargeBasin(helper, DEFAULT_ORIGIN, 2);
+
+        helper.runAtTickTime(5, () -> {
+            LargeBasinBlockEntity controller = requireController(helper, DEFAULT_ORIGIN, 2);
+            assertBasinWidth(helper, controller, 2);
+            assertInventorySlots(helper, controller, 16);
+            assertSharedController(helper, DEFAULT_ORIGIN, 2, controller.getBlockPos());
+            helper.succeed();
+        });
+    }
+
+    @GameTest(templateNamespace = "forge", template = "empty7x4x7", timeoutTicks = 80)
+    public static void formsThreeByThreeAndExpandsStorage(GameTestHelper helper) {
+        placeLargeBasin(helper, DEFAULT_ORIGIN, 3);
+
+        helper.runAtTickTime(5, () -> {
+            LargeBasinBlockEntity controller = requireController(helper, DEFAULT_ORIGIN, 3);
+            assertBasinWidth(helper, controller, 3);
+            assertInventorySlots(helper, controller, 24);
+            assertSharedController(helper, DEFAULT_ORIGIN, 3, controller.getBlockPos());
+            helper.succeed();
+        });
+    }
+
+    @GameTest(templateNamespace = "forge", template = "empty5x4x5", timeoutTicks = 120)
+    public static void removingControllerPreservesContents(GameTestHelper helper) {
+        placeLargeBasin(helper, DEFAULT_ORIGIN, 2);
+
+        helper.runAtTickTime(5, () -> {
+            LargeBasinBlockEntity controller = requireController(helper, DEFAULT_ORIGIN, 2);
+            controller.getInputInventory().setStackInSlot(0, new ItemStack(Items.COPPER_INGOT, 7));
+            fillWater(helper, controller, 500);
+
+            helper.setBlock(DEFAULT_ORIGIN, Blocks.AIR.defaultBlockState());
+        });
+
+        helper.runAtTickTime(12, () -> {
+            LargeBasinBlockEntity survivor = requireNonEmptyController(helper, DEFAULT_ORIGIN, 2);
+            assertBasinWidth(helper, survivor, 1);
+            helper.assertTrue(survivor.getInputInventory().getSlots() == 9,
+                "Expected split basin inventory size 9, got " + survivor.getInputInventory().getSlots());
+
+            ItemStack remainingItem = survivor.getInputInventory().getStackInSlot(0);
+            helper.assertTrue(remainingItem.is(Items.COPPER_INGOT) && remainingItem.getCount() == 7,
+                "Expected preserved copper stack of 7, got " + remainingItem);
+            helper.assertTrue(getTotalFluidAmount(survivor) == 500,
+                "Expected preserved water amount 500, got " + getTotalFluidAmount(survivor));
+            helper.succeed();
+        });
+    }
+
+    private static void placeLargeBasin(GameTestHelper helper, BlockPos origin, int width) {
+        for (int xOffset = 0; xOffset < width; xOffset++) {
+            for (int zOffset = 0; zOffset < width; zOffset++) {
+                helper.setBlock(origin.offset(xOffset, 0, zOffset), CNGBlocks.LARGE_BASIN_BLOCK.get().defaultBlockState());
+            }
+        }
+    }
+
+    private static LargeBasinBlockEntity requireController(GameTestHelper helper, BlockPos origin, int width) {
+        LargeBasinBlockEntity controller = findController(helper, origin, width);
+        helper.assertTrue(controller != null, "Large Basin controller was not formed");
+        return controller;
+    }
+
+    private static LargeBasinBlockEntity requireNonEmptyController(GameTestHelper helper, BlockPos origin, int width) {
+        LargeBasinBlockEntity controller = findNonEmptyController(helper, origin, width);
+        helper.assertTrue(controller != null, "No non-empty Large Basin controller found after split");
+        return controller;
+    }
+
+    private static LargeBasinBlockEntity findController(GameTestHelper helper, BlockPos origin, int width) {
+        for (int xOffset = 0; xOffset < width; xOffset++) {
+            for (int zOffset = 0; zOffset < width; zOffset++) {
+                LargeBasinBlockEntity basin = getBasin(helper, origin.offset(xOffset, 0, zOffset));
+                if (basin != null && basin.isController()) {
+                    return basin;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private static LargeBasinBlockEntity findNonEmptyController(GameTestHelper helper, BlockPos origin, int width) {
+        for (int xOffset = 0; xOffset < width; xOffset++) {
+            for (int zOffset = 0; zOffset < width; zOffset++) {
+                BlockPos relativePos = origin.offset(xOffset, 0, zOffset);
+                LargeBasinBlockEntity basin = getBasin(helper, relativePos);
+                if (basin != null && basin.isController() && !basin.isEmpty()) {
+                    return basin;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private static LargeBasinBlockEntity getBasin(GameTestHelper helper, BlockPos relativePos) {
+        BlockEntity blockEntity = helper.getLevel().getBlockEntity(helper.absolutePos(relativePos));
+        return blockEntity instanceof LargeBasinBlockEntity basin ? basin : null;
+    }
+
+    private static void assertBasinWidth(GameTestHelper helper, LargeBasinBlockEntity basin, int expectedWidth) {
+        helper.assertTrue(basin.getWidth() == expectedWidth,
+            "Expected Large Basin width " + expectedWidth + ", got " + basin.getWidth());
+    }
+
+    private static void assertInventorySlots(GameTestHelper helper, LargeBasinBlockEntity basin, int expectedSlots) {
+        helper.assertTrue(basin.getInputInventory().getSlots() == expectedSlots,
+            "Expected input slots " + expectedSlots + ", got " + basin.getInputInventory().getSlots());
+        helper.assertTrue(basin.getOutputInventory().getSlots() == expectedSlots,
+            "Expected output slots " + expectedSlots + ", got " + basin.getOutputInventory().getSlots());
+    }
+
+    private static void assertSharedController(GameTestHelper helper, BlockPos origin, int width, BlockPos controllerPos) {
+        for (int xOffset = 0; xOffset < width; xOffset++) {
+            for (int zOffset = 0; zOffset < width; zOffset++) {
+                BlockPos relativePos = origin.offset(xOffset, 0, zOffset);
+                LargeBasinBlockEntity basin = getBasin(helper, relativePos);
+                helper.assertTrue(basin != null, "Missing Large Basin block entity at " + relativePos);
+                if (basin == null) {
+                    continue;
+                }
+
+                helper.assertTrue(controllerPos.equals(basin.getController()),
+                    "Expected controller at " + controllerPos + ", got " + basin.getController() + " for part " + relativePos);
+            }
+        }
+    }
+
+    private static void fillWater(GameTestHelper helper, LargeBasinBlockEntity basin, int amount) {
+        IFluidHandler fluidHandler = basin.getCapability(ForgeCapabilities.FLUID_HANDLER).orElse(null);
+        helper.assertTrue(fluidHandler != null, "Large Basin has no fluid handler capability");
+        if (fluidHandler == null) {
+            return;
+        }
+
+        int filled = fluidHandler.fill(new FluidStack(Fluids.WATER, amount), IFluidHandler.FluidAction.EXECUTE);
+        helper.assertTrue(filled == amount, "Expected to fill " + amount + " mB, got " + filled + " mB");
+    }
+
+    private static int getTotalFluidAmount(LargeBasinBlockEntity basin) {
+        IFluidHandler fluidHandler = basin.getCapability(ForgeCapabilities.FLUID_HANDLER).orElse(null);
+        if (fluidHandler == null) {
+            return -1;
+        }
+
+        int total = 0;
+        for (int tank = 0; tank < fluidHandler.getTanks(); tank++) {
+            total += fluidHandler.getFluidInTank(tank).getAmount();
+        }
+        return total;
+    }
+}

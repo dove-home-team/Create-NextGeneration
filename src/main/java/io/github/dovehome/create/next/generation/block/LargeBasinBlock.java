@@ -4,7 +4,8 @@ import com.simibubi.create.AllShapes;
 import com.simibubi.create.api.connectivity.ConnectivityHandler;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.foundation.block.IBE;
-import com.simibubi.create.foundation.utility.Lang;
+import com.simibubi.create.foundation.item.ItemHelper;
+import net.createmod.catnip.lang.Lang;
 import io.github.dovehome.create.next.generation.CNGBlockEntityTypes;
 import io.github.dovehome.create.next.generation.CNGShapes;
 import io.github.dovehome.create.next.generation.blockentity.LargeBasinBlockEntity;
@@ -29,8 +30,6 @@ import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.EntityCollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import org.jetbrains.annotations.NotNull;
-
 
 public class LargeBasinBlock  extends Block implements IBE<LargeBasinBlockEntity>, IWrenchable {
     public LargeBasinBlock(Properties pProperties) {
@@ -47,7 +46,6 @@ public class LargeBasinBlock  extends Block implements IBE<LargeBasinBlockEntity
         SINGLE;
 
         @Override
-        @NotNull
         public String getSerializedName() {
             return Lang.asId(name());
         }
@@ -72,7 +70,10 @@ public class LargeBasinBlock  extends Block implements IBE<LargeBasinBlockEntity
 
     @Override
     public InteractionResult onWrenched(BlockState state, UseOnContext context) {
-        return IWrenchable.super.onWrenched(state, context);
+        if (!context.getLevel().isClientSide)
+            withBlockEntityDo(context.getLevel(), context.getClickedPos(),
+                    bte -> bte.onWrenched(context.getClickedFace()));
+        return InteractionResult.SUCCESS;
     }
 
 
@@ -136,10 +137,9 @@ public class LargeBasinBlock  extends Block implements IBE<LargeBasinBlockEntity
 
     @Override
     public int getAnalogOutputSignal(BlockState blockState, Level worldIn, BlockPos pos) {
-//        return getBlockEntityOptional(worldIn, pos).map(BasinBlockEntity::getInputInventory)
-//                .map(ItemHelper::calcRedstoneFromInventory)
-//                .orElse(0);
-        return 0;
+        return getBlockEntityOptional(worldIn, pos).map(LargeBasinBlockEntity::getInputInventory)
+            .map(ItemHelper::calcRedstoneFromInventory)
+            .orElse(0);
     }
 
 
@@ -149,8 +149,10 @@ public class LargeBasinBlock  extends Block implements IBE<LargeBasinBlockEntity
             BlockEntity be = world.getBlockEntity(pos);
             if (!(be instanceof LargeBasinBlockEntity tankBE))
                 return;
+            LargeBasinBlockEntity.RemovedControllerData removedControllerData = tankBE.prepareControllerRemoval();
             world.removeBlockEntity(pos);
             ConnectivityHandler.splitMulti(tankBE);
+            LargeBasinBlockEntity.restoreAfterControllerRemoval(world, removedControllerData);
         }
     }
 

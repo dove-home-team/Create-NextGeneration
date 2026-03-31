@@ -1,14 +1,13 @@
 package io.github.dovehome.create.next.generation;
 
 import com.simibubi.create.foundation.data.CreateRegistrate;
-import io.github.dovehome.create.next.generation.blockies.CNGBlocks;
-import io.github.dovehome.create.next.generation.blockies.tile.CNGBlockEntityTypes;
 import io.github.dovehome.create.next.generation.config.CreateNextGenerationConfig;
-import io.github.dovehome.create.next.generation.item.CNGCreativeModeTab;
+import io.github.dovehome.create.next.generation.item.CNGCreativeModeTabs;
 import io.github.dovehome.create.next.generation.particles.CNGParticleTypes;
-import net.minecraft.world.item.CreativeModeTab;
-import net.minecraft.world.item.CreativeModeTab;
+import io.github.dovehome.create.next.generation.blockentity.LargeBasinGameTests;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.event.RegisterGameTestsEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
@@ -22,7 +21,6 @@ import org.slf4j.LoggerFactory;
 public class CreateNextGeneration {
     public static final String MODID = "createnextgeneration";
     public static final Logger logger = LoggerFactory.getLogger(MODID);
-    public static final CreativeModeTab CREATIVE_MODE_TAB = new CNGCreativeModeTab();
 
     private static final CreateRegistrate REGISTRATE = CreateRegistrate.create(MODID);
 
@@ -31,23 +29,35 @@ public class CreateNextGeneration {
     }
 
     public CreateNextGeneration() {
-        FMLJavaModLoadingContext.get().getModEventBus().addListener(this::setup);
+        IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
+        
+        modEventBus.addListener(this::setup);
+        modEventBus.addListener(this::registerGameTests);
 
+        // Register creative mode tab
+        CNGCreativeModeTabs.REGISTER.register(modEventBus);
 
-        REGISTRATE.registerEventListeners(FMLJavaModLoadingContext.get().getModEventBus());
+        REGISTRATE.registerEventListeners(modEventBus);
+        REGISTRATE.setCreativeTab(CNGCreativeModeTabs.NEXT_GENERATION_TAB);
+        
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, CreateNextGenerationConfig.GENERAL_SPEC, "create-next-generation.toml");
 
-        // 注册方块和 BlockEntity（使用 Registrate）
-        CNGBlocks.register();
-        CNGBlockEntityTypes.register();
+        // Load all Registrate holders so both root and blockies registrations are applied.
+        CNGBlocks.init();
+        CNGBlockEntityTypes.init();
+        io.github.dovehome.create.next.generation.blockies.CNGBlocks.register();
+        io.github.dovehome.create.next.generation.blockies.tile.CNGBlockEntityTypes.register();
 
-        // 粒子效果仍然使用 DeferredRegister
-        CNGParticleTypes.init();
+        CNGParticleTypes.init(modEventBus);
 
         DistExecutor.safeRunWhenOn(Dist.CLIENT, () -> CreateNextGenerationClient::onCtorClient);
     }
 
     private void setup(final FMLCommonSetupEvent event) {
         logger.info("Initialization Create Next Generation Mod");
+    }
+
+    private void registerGameTests(final RegisterGameTestsEvent event) {
+        event.register(LargeBasinGameTests.class);
     }
 }
