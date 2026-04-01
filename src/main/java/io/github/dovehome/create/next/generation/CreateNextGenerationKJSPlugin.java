@@ -21,6 +21,7 @@ public class CreateNextGenerationKJSPlugin extends KubeJSPlugin {
         try {
             Class<?> schemaHolder = Class.forName("dev.latvian.mods.kubejs.create.ProcessingRecipeSchema");
             RecipeSchema schema = (RecipeSchema) schemaHolder.getField("PROCESSING_DEFAULT").get(null);
+            event.register(CNGRecipeTypes.DEPOT.getId(), schema);
             event.register(CNGRecipeTypes.FLUID_TANK.getId(), schema);
         } catch (ReflectiveOperationException ignored) {
         }

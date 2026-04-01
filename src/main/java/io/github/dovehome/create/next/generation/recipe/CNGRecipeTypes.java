@@ -15,6 +15,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 
 public enum CNGRecipeTypes implements IRecipeTypeInfo {
+    DEPOT(DepotRecipe::new),
     FLUID_TANK(FluidTankRecipe::new);
 
     private final ResourceLocation id;

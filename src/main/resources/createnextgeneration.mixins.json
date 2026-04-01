@@ -15,6 +15,7 @@
         "MixinBasinBlockEntity",
         "MixinBasinCategory",
         "MixinBasinOperatingBlockEntity",
+        "MixinBeltPressingCallbacks",
         "MixinBasinRecipe",
         "MixinBlazeBurnerRender",
         "MixinBoilerData",
