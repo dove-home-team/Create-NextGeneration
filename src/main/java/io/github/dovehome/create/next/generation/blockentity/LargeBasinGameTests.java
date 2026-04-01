@@ -1,6 +1,8 @@
 package io.github.dovehome.create.next.generation.blockentity;
 
 import com.simibubi.create.AllBlocks;
+import com.simibubi.create.AllItems;
+import com.simibubi.create.content.kinetics.mixer.MechanicalMixerBlockEntity;
 import com.simibubi.create.content.logistics.chute.ChuteBlockEntity;
 import com.simibubi.create.content.processing.basin.BasinRecipe;
 import com.simibubi.create.content.processing.recipe.HeatCondition;
@@ -236,6 +238,40 @@ public class LargeBasinGameTests {
         helper.succeed();
     }
 
+    @GameTest(templateNamespace = "forge", template = "empty5x4x5", timeoutTicks = 120)
+    public static void multipleMixersProcessMultipleCopiesInSingleCycle(GameTestHelper helper) {
+        placeLargeBasin(helper, DEFAULT_ORIGIN, 2);
+
+        helper.runAtTickTime(5, () -> {
+            LargeBasinBlockEntity controller = requireController(helper, DEFAULT_ORIGIN, 2);
+            helper.getLevel().setBlockAndUpdate(controller.getBlockPos().above(2), AllBlocks.MECHANICAL_MIXER.getDefaultState());
+            helper.getLevel().setBlockAndUpdate(controller.getBlockPos().offset(1, 2, 0), AllBlocks.MECHANICAL_MIXER.getDefaultState());
+        });
+
+        helper.runAtTickTime(6, () -> {
+            LargeBasinBlockEntity controller = requireController(helper, DEFAULT_ORIGIN, 2);
+            controller.getInputInventory().setStackInSlot(0, new ItemStack(AllItems.WHEAT_FLOUR.get(), 1));
+            controller.getInputInventory().setStackInSlot(1, new ItemStack(AllItems.WHEAT_FLOUR.get(), 1));
+            fillWater(helper, controller, 2000);
+
+            MechanicalMixerBlockEntity firstMixer = requireMixer(helper, controller.getBlockPos().above(2));
+            MechanicalMixerBlockEntity secondMixer = requireMixer(helper, controller.getBlockPos().offset(1, 2, 0));
+
+            activateMixer(firstMixer);
+            activateMixer(secondMixer);
+        });
+
+        helper.runAtTickTime(40, () -> {
+            LargeBasinBlockEntity controller = requireController(helper, DEFAULT_ORIGIN, 2);
+            int doughCount = countItems(controller.getInputInventory(), AllItems.DOUGH.get())
+                + countItems(controller.getOutputInventory(), AllItems.DOUGH.get());
+
+            helper.assertTrue(doughCount == 2,
+                "Expected two mixers to finish two dough recipes within a single cycle window, got " + doughCount);
+            helper.succeed();
+        });
+    }
+
     private static void placeLargeBasin(GameTestHelper helper, BlockPos origin, int width) {
         for (int xOffset = 0; xOffset < width; xOffset++) {
             for (int zOffset = 0; zOffset < width; zOffset++) {
@@ -286,6 +322,19 @@ public class LargeBasinGameTests {
     private static LargeBasinBlockEntity getBasin(GameTestHelper helper, BlockPos relativePos) {
         BlockEntity blockEntity = helper.getLevel().getBlockEntity(helper.absolutePos(relativePos));
         return blockEntity instanceof LargeBasinBlockEntity basin ? basin : null;
+    }
+
+    private static MechanicalMixerBlockEntity requireMixer(GameTestHelper helper, BlockPos absolutePos) {
+        BlockEntity blockEntity = helper.getLevel().getBlockEntity(absolutePos);
+        helper.assertTrue(blockEntity instanceof MechanicalMixerBlockEntity,
+            "Expected a mechanical mixer block entity at " + absolutePos);
+        return (MechanicalMixerBlockEntity) blockEntity;
+    }
+
+    private static void activateMixer(MechanicalMixerBlockEntity mixer) {
+        mixer.setSpeed(512);
+        mixer.onSpeedChanged(0);
+        mixer.basinChecker.scheduleUpdate();
     }
 
     private static void assertBasinWidth(GameTestHelper helper, LargeBasinBlockEntity basin, int expectedWidth) {

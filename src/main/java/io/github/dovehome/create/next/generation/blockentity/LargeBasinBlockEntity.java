@@ -852,9 +852,13 @@ public class LargeBasinBlockEntity extends BasinBlockEntity implements IHaveGogg
         return getControllerProp(be -> be.outputInventory, () -> this.outputInventory);
     }
 
+    private boolean canContinueProcessingController() {
+        return super.canContinueProcessing();
+    }
+
     @Override
     public boolean canContinueProcessing() {
-        return getControllerProp(BasinBlockEntity::canContinueProcessing, () -> true);
+        return getControllerProp(LargeBasinBlockEntity::canContinueProcessingController, () -> true);
     }
 
     @Override
