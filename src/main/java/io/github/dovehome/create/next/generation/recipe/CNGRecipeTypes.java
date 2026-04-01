@@ -4,6 +4,10 @@ import com.simibubi.create.content.processing.recipe.ProcessingRecipeBuilder.Pro
 import com.simibubi.create.content.processing.recipe.ProcessingRecipeSerializer;
 import com.simibubi.create.foundation.recipe.IRecipeTypeInfo;
 import io.github.dovehome.create.next.generation.CreateNextGeneration;
+import io.github.dovehome.create.next.generation.recipe.fan.BlazingRecipe;
+import io.github.dovehome.create.next.generation.recipe.fan.DryingRecipe;
+import io.github.dovehome.create.next.generation.recipe.fan.FreezingRecipe;
+import io.github.dovehome.create.next.generation.recipe.fan.LingeringRecipe;
 import net.createmod.catnip.lang.Lang;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -16,7 +20,11 @@ import net.minecraftforge.registries.RegistryObject;
 
 public enum CNGRecipeTypes implements IRecipeTypeInfo {
     DEPOT(DepotRecipe::new),
-    FLUID_TANK(FluidTankRecipe::new);
+    FLUID_TANK(FluidTankRecipe::new),
+    DRYING(DryingRecipe::new),
+    FREEZING(FreezingRecipe::new),
+    BLAZING(BlazingRecipe::new),
+    LINGERING(LingeringRecipe::new);
 
     private final ResourceLocation id;
     private final RegistryObject<RecipeSerializer<?>> serializerObject;

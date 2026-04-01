@@ -3,8 +3,10 @@ package io.github.dovehome.create.next.generation;
 import com.simibubi.create.foundation.data.CreateRegistrate;
 import com.simibubi.create.api.behaviour.spouting.BlockSpoutingBehaviour;
 import io.github.dovehome.create.next.generation.config.CreateNextGenerationConfig;
+import io.github.dovehome.create.next.generation.fan.CNGFanProcessingTypes;
 import io.github.dovehome.create.next.generation.item.CNGCreativeModeTabs;
 import io.github.dovehome.create.next.generation.particles.CNGParticleTypes;
+import io.github.dovehome.create.next.generation.recipe.FanProcessingGameTests;
 import io.github.dovehome.create.next.generation.blockentity.LargeBasinGameTests;
 import io.github.dovehome.create.next.generation.blockentity.ItemVaultGameTests;
 import io.github.dovehome.create.next.generation.blockentity.behaviour.LargeBasinSpoutingBehaviour;
@@ -22,6 +24,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.registries.RegisterEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -40,6 +43,7 @@ public class CreateNextGeneration {
         IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
         
         modEventBus.addListener(this::setup);
+        modEventBus.addListener(this::onRegister);
         modEventBus.addListener(this::registerGameTests);
 
         // Register creative mode tab
@@ -64,9 +68,15 @@ public class CreateNextGeneration {
 
     private void setup(final FMLCommonSetupEvent event) {
         logger.info("Initialization Create Next Generation Mod");
-        event.enqueueWork(() -> BlockSpoutingBehaviour.BY_BLOCK_ENTITY.register(
-            CNGBlockEntityTypes.LARGE_BASIN.get(),
-            LargeBasinSpoutingBehaviour.INSTANCE));
+        event.enqueueWork(() -> {
+            BlockSpoutingBehaviour.BY_BLOCK_ENTITY.register(
+                CNGBlockEntityTypes.LARGE_BASIN.get(),
+                LargeBasinSpoutingBehaviour.INSTANCE);
+        });
+    }
+
+    private void onRegister(final RegisterEvent event) {
+        CNGFanProcessingTypes.init();
     }
 
     private void registerGameTests(final RegisterGameTestsEvent event) {
@@ -74,6 +84,7 @@ public class CreateNextGeneration {
         event.register(ItemVaultGameTests.class);
         event.register(FluidVaultGameTests.class);
         event.register(AssemblySupportGameTests.class);
+        event.register(FanProcessingGameTests.class);
         event.register(DepotRecipeGameTests.class);
         event.register(FluidTankRecipeGameTests.class);
     }

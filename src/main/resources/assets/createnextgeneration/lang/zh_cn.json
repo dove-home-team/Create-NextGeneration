@@ -22,6 +22,11 @@
   "createnextgeneration.gui.goggles.burner_stat.burn_time.seconds": "%1$s 秒",
   "createnextgeneration.gui.goggles.burner_stat.burn_time.times": "%1$s 次",
 
+  "createnextgeneration.recipe.fan.drying": "鼓风风干",
+  "createnextgeneration.recipe.fan.freezing": "鼓风冷冻",
+  "createnextgeneration.recipe.fan.blazing": "鼓风暴融",
+  "createnextgeneration.recipe.fan.lingering": "鼓风滞留",
+
 
   "create.recipe.heat_requirement.hot_heated": "高温加热",
   "create.recipe.heat_requirement.overloaded": "过载加热",
