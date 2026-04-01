@@ -1,5 +1,6 @@
 {
   "itemGroup.createnextgeneration": "创想次世代",
+  "item.createnextgeneration.smart_filter": "智能过滤器",
   "block.createnextgeneration.large_basin": "大型工作盆",
 
   "createnextgeneration.gui.goggles.burner_stat": "燃烧室状态：%1$s",
@@ -26,6 +27,13 @@
   "createnextgeneration.recipe.fan.freezing": "鼓风冷冻",
   "createnextgeneration.recipe.fan.blazing": "鼓风暴融",
   "createnextgeneration.recipe.fan.lingering": "鼓风滞留",
+
+  "create.item_attributes.cng_remaining_durability": "剩余耐久 %1$s %2$s%%",
+  "create.item_attributes.cng_remaining_durability.inverted": "剩余耐久 不满足 %1$s %2$s%%",
+  "create.item_attributes.cng_enchantment_level": "附魔 %1$s 等级 %2$s %3$s",
+  "create.item_attributes.cng_enchantment_level.inverted": "附魔 %1$s 等级 不满足 %2$s %3$s",
+  "create.item_attributes.cng_nbt_value": "NBT %1$s = %2$s",
+  "create.item_attributes.cng_nbt_value.inverted": "NBT %1$s != %2$s",
 
 
   "create.recipe.heat_requirement.hot_heated": "高温加热",

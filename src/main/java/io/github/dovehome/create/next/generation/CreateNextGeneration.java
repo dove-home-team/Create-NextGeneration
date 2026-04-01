@@ -5,6 +5,9 @@ import com.simibubi.create.api.behaviour.spouting.BlockSpoutingBehaviour;
 import io.github.dovehome.create.next.generation.config.CreateNextGenerationConfig;
 import io.github.dovehome.create.next.generation.fan.CNGFanProcessingTypes;
 import io.github.dovehome.create.next.generation.item.CNGCreativeModeTabs;
+import io.github.dovehome.create.next.generation.item.CNGItems;
+import io.github.dovehome.create.next.generation.item.filter.SmartFilterGameTests;
+import io.github.dovehome.create.next.generation.item.filter.attribute.CNGItemAttributeTypes;
 import io.github.dovehome.create.next.generation.particles.CNGParticleTypes;
 import io.github.dovehome.create.next.generation.recipe.FanProcessingGameTests;
 import io.github.dovehome.create.next.generation.blockentity.LargeBasinGameTests;
@@ -52,6 +55,7 @@ public class CreateNextGeneration {
         REGISTRATE.registerEventListeners(modEventBus);
         REGISTRATE.setCreativeTab(CNGCreativeModeTabs.NEXT_GENERATION_TAB);
         CNGRecipeTypes.register(modEventBus);
+        CNGItems.register();
         
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, CreateNextGenerationConfig.GENERAL_SPEC, "create-next-generation.toml");
 
@@ -77,6 +81,7 @@ public class CreateNextGeneration {
 
     private void onRegister(final RegisterEvent event) {
         CNGFanProcessingTypes.init();
+        CNGItemAttributeTypes.init();
     }
 
     private void registerGameTests(final RegisterGameTestsEvent event) {
@@ -87,5 +92,6 @@ public class CreateNextGeneration {
         event.register(FanProcessingGameTests.class);
         event.register(DepotRecipeGameTests.class);
         event.register(FluidTankRecipeGameTests.class);
+        event.register(SmartFilterGameTests.class);
     }
 }
