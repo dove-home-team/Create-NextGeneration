@@ -2,12 +2,17 @@ package io.github.dovehome.create.next.generation.config;
 
 
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.registries.ForgeRegistries;
+
+import java.util.List;
 
 public class CreateNextGenerationConfig {
     public static final ForgeConfigSpec GENERAL_SPEC;
     public static ForgeConfigSpec.IntValue FLUID_TANK_RECIPE_RATE;
+    public static ForgeConfigSpec.IntValue FLUID_VAULT_INFINITE_THRESHOLD_BUCKETS;
+    public static ForgeConfigSpec.ConfigValue<List<? extends String>> FLUID_VAULT_INFINITE_FLUIDS;
 
 
     static {
@@ -24,6 +29,14 @@ public class CreateNextGenerationConfig {
         return ForgeRegistries.ITEMS.containsKey(new ResourceLocation(item));
     }
 
+    private static boolean isValidFluid(Object obj) {
+        String fluid = obj.toString();
+        if (!ResourceLocation.isValidResourceLocation(fluid)) {
+            return false;
+        }
+        return ForgeRegistries.FLUIDS.containsKey(new ResourceLocation(fluid));
+    }
+
     private static void setupConfig(ForgeConfigSpec.Builder builder) {
         builder.push("recipes");
         builder.push("fluidTank");
@@ -32,9 +45,37 @@ public class CreateNextGenerationConfig {
             .defineInRange("rate", 50, 1, Integer.MAX_VALUE);
         builder.pop();
         builder.pop();
+
+        builder.push("blocks");
+        builder.push("fluidVault");
+        FLUID_VAULT_INFINITE_THRESHOLD_BUCKETS = builder
+            .comment("Minimum stored buckets before allowed fluids are treated as infinitely drainable.")
+            .defineInRange("infiniteThresholdBuckets", 10000, 1, Integer.MAX_VALUE / 1000);
+        FLUID_VAULT_INFINITE_FLUIDS = builder
+            .comment("Fluids that may become infinitely drainable once the threshold is reached.")
+            .defineListAllowEmpty(List.of("infiniteFluids"),
+                () -> List.of("minecraft:water", "minecraft:lava", "create:chocolate"),
+                CreateNextGenerationConfig::isValidFluid);
+        builder.pop();
+        builder.pop();
     }
 
     public static int fluidTankRecipeRate() {
         return FLUID_TANK_RECIPE_RATE.get();
+    }
+
+    public static int fluidVaultInfiniteThreshold() {
+        return FLUID_VAULT_INFINITE_THRESHOLD_BUCKETS.get() * 1000;
+    }
+
+    public static boolean isFluidVaultInfiniteFluid(Fluid fluid) {
+        for (String fluidId : FLUID_VAULT_INFINITE_FLUIDS.get()) {
+            Fluid configuredFluid = ForgeRegistries.FLUIDS.getValue(new ResourceLocation(fluidId));
+            if (configuredFluid != null && fluid.isSame(configuredFluid)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

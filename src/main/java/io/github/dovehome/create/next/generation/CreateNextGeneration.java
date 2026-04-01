@@ -7,6 +7,7 @@ import io.github.dovehome.create.next.generation.item.CNGCreativeModeTabs;
 import io.github.dovehome.create.next.generation.particles.CNGParticleTypes;
 import io.github.dovehome.create.next.generation.blockentity.LargeBasinGameTests;
 import io.github.dovehome.create.next.generation.blockentity.behaviour.LargeBasinSpoutingBehaviour;
+import io.github.dovehome.create.next.generation.blockies.tile.FluidVaultGameTests;
 import io.github.dovehome.create.next.generation.recipe.CNGRecipeTypes;
 import io.github.dovehome.create.next.generation.recipe.DepotRecipeGameTests;
 import io.github.dovehome.create.next.generation.recipe.FluidTankRecipeGameTests;
@@ -68,6 +69,7 @@ public class CreateNextGeneration {
 
     private void registerGameTests(final RegisterGameTestsEvent event) {
         event.register(LargeBasinGameTests.class);
+        event.register(FluidVaultGameTests.class);
         event.register(DepotRecipeGameTests.class);
         event.register(FluidTankRecipeGameTests.class);
     }
