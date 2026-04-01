@@ -14,6 +14,7 @@ import com.simibubi.create.foundation.blockEntity.behaviour.fluid.SmartFluidTank
 import com.simibubi.create.foundation.blockEntity.behaviour.inventory.InvManipulationBehaviour;
 import com.simibubi.create.foundation.fluid.CombinedTankWrapper;
 import com.simibubi.create.foundation.item.SmartInventory;
+import net.createmod.catnip.data.Iterate;
 import net.createmod.catnip.math.VecHelper;
 import io.github.dovehome.create.next.generation.block.LargeBasinBlock;
 import io.github.dovehome.create.next.generation.blockentity.behaviour.LargeBasinFluidBehaviour;
@@ -34,11 +35,13 @@ import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler;
+import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction;
 import net.minecraftforge.fluids.capability.templates.FluidTank;
 import net.minecraftforge.items.*;
 import net.minecraftforge.items.wrapper.CombinedInvWrapper;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -266,6 +269,154 @@ public class LargeBasinBlockEntity extends BasinBlockEntity implements IHaveGogg
         return Integer.compare(first.getY(), second.getY());
     }
 
+    private LargeBasinBlock.Shape getShapeForOffsets(int xOffset, int zOffset) {
+        if (width == 1) {
+            return LargeBasinBlock.Shape.SINGLE;
+        }
+
+        if (width == 2) {
+            return LargeBasinBlock.Shape.CORNER_1;
+        }
+
+        if (xOffset != 1 && zOffset != 1) {
+            return LargeBasinBlock.Shape.CORNER_2;
+        }
+
+        if (xOffset == 1 && zOffset == 1) {
+            return LargeBasinBlock.Shape.BOTTOM;
+        }
+
+        return LargeBasinBlock.Shape.SIDE;
+    }
+
+    private Direction getStructuralFacingForOffsets(int xOffset, int zOffset) {
+        if (width == 2) {
+            if (xOffset == 0 && zOffset == 0)
+                return Direction.NORTH;
+            if (xOffset == 1 && zOffset == 0)
+                return Direction.EAST;
+            if (xOffset == 0 && zOffset == 1)
+                return Direction.WEST;
+            if (xOffset == 1 && zOffset == 1)
+                return Direction.SOUTH;
+        }
+
+        if (width == 3) {
+            if (xOffset != 1 && zOffset != 1) {
+                if (xOffset == 0 && zOffset == 0)
+                    return Direction.NORTH;
+                if (xOffset == 2 && zOffset == 0)
+                    return Direction.EAST;
+                if (xOffset == 0 && zOffset == 2)
+                    return Direction.WEST;
+                if (xOffset == 2 && zOffset == 2)
+                    return Direction.SOUTH;
+            } else if (xOffset == 1 && zOffset == 0) {
+                return Direction.NORTH;
+            } else if (xOffset == 2 && zOffset == 1) {
+                return Direction.EAST;
+            } else if (xOffset == 1 && zOffset == 2) {
+                return Direction.SOUTH;
+            } else if (xOffset == 0 && zOffset == 1) {
+                return Direction.WEST;
+            }
+        }
+
+        return Direction.DOWN;
+    }
+
+    private Direction getStructuralFacing(BlockPos pos) {
+        if (!isController()) {
+            LargeBasinBlockEntity controllerBE = getControllerBE();
+            if (controllerBE == null) {
+                return Direction.DOWN;
+            }
+
+            return controllerBE.getStructuralFacing(pos);
+        }
+
+        int xOffset = pos.getX() - worldPosition.getX();
+        int zOffset = pos.getZ() - worldPosition.getZ();
+        return getStructuralFacingForOffsets(xOffset, zOffset);
+    }
+
+    private void updateControllerOutputState(boolean exporting, Direction facing) {
+        if (!isController() || level == null) {
+            return;
+        }
+
+        BlockState state = getBlockState();
+        if (!(state.getBlock() instanceof LargeBasinBlock)) {
+            return;
+        }
+
+        if (!facing.getAxis().isHorizontal()) {
+            facing = getStructuralFacing(worldPosition);
+        }
+
+        if (state.getValue(LargeBasinBlock.EXPORT) == exporting && state.getValue(LargeBasinBlock.FACING) == facing) {
+            return;
+        }
+
+        level.setBlock(worldPosition, state.setValue(LargeBasinBlock.EXPORT, exporting)
+            .setValue(LargeBasinBlock.FACING, facing), 22);
+        setChanged();
+        sendData();
+    }
+
+    private void validateControllerOutputState() {
+        if (!isController() || level == null) {
+            return;
+        }
+
+        BlockState state = getBlockState();
+        if (!(state.getBlock() instanceof LargeBasinBlock) || !state.getValue(LargeBasinBlock.EXPORT)) {
+            return;
+        }
+
+        Direction facing = state.getValue(LargeBasinBlock.FACING);
+        if (facing.getAxis().isHorizontal() && BasinBlock.canOutputTo(level, worldPosition, facing)) {
+            return;
+        }
+
+        updateControllerOutputState(false, getStructuralFacing(worldPosition));
+    }
+
+    @Override
+    public void onWrenched(Direction face) {
+        LargeBasinBlockEntity controllerBE = getControllerBE();
+        if (controllerBE == null) {
+            return;
+        }
+
+        if (!controllerBE.isController()) {
+            controllerBE.onWrenched(face);
+            return;
+        }
+
+        if (!face.getAxis().isHorizontal()) {
+            return;
+        }
+
+        BlockState state = controllerBE.getBlockState();
+        if (!(state.getBlock() instanceof LargeBasinBlock)) {
+            return;
+        }
+
+        Direction currentFacing = state.getValue(LargeBasinBlock.FACING);
+        boolean exporting = state.getValue(LargeBasinBlock.EXPORT);
+        if (exporting && currentFacing == face) {
+            controllerBE.updateControllerOutputState(false, controllerBE.getStructuralFacing(controllerBE.worldPosition));
+            return;
+        }
+
+        if (!BasinBlock.canOutputTo(controllerBE.level, controllerBE.worldPosition, face)) {
+            return;
+        }
+
+        controllerBE.updateControllerOutputState(true, face);
+    }
+
     public RemovedControllerData prepareControllerRemoval() {
         LargeBasinBlockEntity controllerBE = getControllerBE();
         if (controllerBE == null || !controllerBE.isController() || controllerBE.width <= 1 || controllerBE.level == null) {
@@ -397,52 +548,13 @@ public class LargeBasinBlockEntity extends BasinBlockEntity implements IHaveGogg
                 if (!(blockState.getBlock() instanceof LargeBasinBlock))
                     continue;
 
-                LargeBasinBlock.Shape shape = LargeBasinBlock.Shape.SINGLE;
-                Direction facing = Direction.DOWN;
-                // SIZE 1
-                if (width == 1) {
-                    shape = LargeBasinBlock.Shape.SINGLE;
-                }
-                // SIZE 2
-                if (width == 2) {
-                    shape = LargeBasinBlock.Shape.CORNER_1;
-                    if (xOffset == 0 && zOffset == 0)
-                        facing = Direction.NORTH;
-                    if (xOffset == 1 && zOffset == 0)
-                        facing = Direction.EAST;
-                    if (xOffset == 0 && zOffset == 1)
-                        facing = Direction.WEST;
-                    if (xOffset == 1 && zOffset == 1)
-                        facing = Direction.SOUTH;
-                }
-                // SIZE 3
-                if (width == 3) {
-                    // corners
-                    if (xOffset != 1 && zOffset != 1) {
-                        shape = LargeBasinBlock.Shape.CORNER_2;
-                        if (xOffset == 0 && zOffset == 0)
-                            facing = Direction.NORTH;
-                        if (xOffset == 2 && zOffset == 0)
-                            facing = Direction.EAST;
-                        if (xOffset == 0 && zOffset == 2)
-                            facing = Direction.WEST;
-                        if (xOffset == 2 && zOffset == 2)
-                            facing = Direction.SOUTH;
-                    } else if (xOffset == 1 && zOffset == 1) {
-                        shape = LargeBasinBlock.Shape.BOTTOM;
-                    } else {
-                        shape = LargeBasinBlock.Shape.SIDE;
-                        if (xOffset == 1 && zOffset == 0)
-                            facing = Direction.NORTH;
-                        if (xOffset == 2 && zOffset == 1)
-                            facing = Direction.EAST;
-                        if (xOffset == 1 && zOffset == 2)
-                            facing = Direction.SOUTH;
-                        if (xOffset == 0 && zOffset == 1)
-                            facing = Direction.WEST;
-                    }
-                }
-                level.setBlock(pos, blockState.setValue(LargeBasinBlock.SHAPE, shape).setValue(LargeBasinBlock.FACING, facing), 22);
+                LargeBasinBlock.Shape shape = getShapeForOffsets(xOffset, zOffset);
+                Direction structuralFacing = getStructuralFacingForOffsets(xOffset, zOffset);
+                boolean exporting = pos.equals(worldPosition) && blockState.getValue(LargeBasinBlock.EXPORT);
+                Direction facing = exporting ? blockState.getValue(LargeBasinBlock.FACING) : structuralFacing;
+                level.setBlock(pos, blockState.setValue(LargeBasinBlock.SHAPE, shape)
+                    .setValue(LargeBasinBlock.FACING, facing)
+                    .setValue(LargeBasinBlock.EXPORT, exporting), 22);
 //                    level.getChunkSource()
 //                            .getLightEngine()
 //                            .checkBlock(pos);
@@ -451,9 +563,104 @@ public class LargeBasinBlockEntity extends BasinBlockEntity implements IHaveGogg
         }
     }
 
+    private void tryClearingLargeBasinSpoutputOverflow() {
+        BlockState blockState = getBlockState();
+        if (!(blockState.getBlock() instanceof LargeBasinBlock))
+            return;
+
+        Direction direction = blockState.getValue(LargeBasinBlock.FACING);
+        BlockEntity be = level.getBlockEntity(worldPosition.below().relative(direction));
+
+        FilteringBehaviour filter = null;
+        InvManipulationBehaviour inserter = null;
+        if (be != null) {
+            filter = BlockEntityBehaviour.get(level, be.getBlockPos(), FilteringBehaviour.TYPE);
+            inserter = BlockEntityBehaviour.get(level, be.getBlockPos(), InvManipulationBehaviour.TYPE);
+        }
+
+        if (filter != null && filter.isRecipeFilter())
+            filter = null;
+
+        IItemHandler targetInv = be == null ? null
+            : be.getCapability(ForgeCapabilities.ITEM_HANDLER, direction.getOpposite())
+                .orElse(inserter == null ? null : inserter.getInventory());
+
+        IFluidHandler targetTank = be == null ? null
+            : be.getCapability(ForgeCapabilities.FLUID_HANDLER, direction.getOpposite())
+                .orElse(null);
+
+        boolean update = false;
+
+        for (Iterator<ItemStack> iterator = spoutputBuffer.iterator(); iterator.hasNext(); ) {
+            ItemStack itemStack = iterator.next();
+
+            if (direction == Direction.DOWN) {
+                Block.popResource(level, worldPosition, itemStack);
+                iterator.remove();
+                update = true;
+                continue;
+            }
+
+            if (targetInv == null)
+                break;
+
+            ItemStack remainder = ItemHandlerHelper.insertItemStacked(targetInv, itemStack, true);
+            if (remainder.getCount() == itemStack.getCount())
+                continue;
+            if (filter != null && !filter.test(itemStack))
+                continue;
+
+            update = true;
+
+            remainder = ItemHandlerHelper.insertItemStacked(targetInv, itemStack.copy(), false);
+            if (remainder.isEmpty())
+                iterator.remove();
+            else
+                itemStack.setCount(remainder.getCount());
+        }
+
+        for (Iterator<FluidStack> iterator = spoutputFluidBuffer.iterator(); iterator.hasNext(); ) {
+            FluidStack fluidStack = iterator.next();
+
+            if (direction == Direction.DOWN) {
+                iterator.remove();
+                update = true;
+                continue;
+            }
+
+            if (targetTank == null)
+                break;
+
+            for (boolean simulate : Iterate.trueAndFalse) {
+                FluidAction action = simulate ? FluidAction.SIMULATE : FluidAction.EXECUTE;
+                int fill = targetTank instanceof SmartFluidTankBehaviour.InternalFluidHandler internalHandler
+                    ? internalHandler.forceFill(fluidStack.copy(), action)
+                    : targetTank.fill(fluidStack.copy(), action);
+                if (fill != fluidStack.getAmount())
+                    break;
+                if (simulate)
+                    continue;
+
+                update = true;
+                iterator.remove();
+            }
+        }
+
+        if (update) {
+            notifyChangeOfContents();
+            sendData();
+        }
+    }
+
     @Override
     public void tick() {
         super.tick();
+
+        if (isController())
+            validateControllerOutputState();
+
+        if ((!spoutputBuffer.isEmpty() || !spoutputFluidBuffer.isEmpty()) && !level.isClientSide)
+            tryClearingLargeBasinSpoutputOverflow();
 
         if (lastKnownPos == null)
             lastKnownPos = getBlockPos();
@@ -659,6 +866,8 @@ public class LargeBasinBlockEntity extends BasinBlockEntity implements IHaveGogg
             return controllerBE.acceptOutputs(outputItems, outputFluids, simulate);
         }
 
+        validateControllerOutputState();
+
         outputInventory.allowInsertion();
         outputTank.allowInsertion();
         boolean acceptOutputsInner = acceptOutputsInner(outputItems, outputFluids, simulate);
@@ -674,7 +883,8 @@ public class LargeBasinBlockEntity extends BasinBlockEntity implements IHaveGogg
             return false;
 
         Direction direction = blockState.getValue(LargeBasinBlock.FACING);
-        if (direction != Direction.DOWN) {
+        boolean exporting = blockState.getValue(LargeBasinBlock.EXPORT) && direction.getAxis().isHorizontal();
+        if (exporting) {
 
             BlockEntity be = level.getBlockEntity(worldPosition.below()
                     .relative(direction));

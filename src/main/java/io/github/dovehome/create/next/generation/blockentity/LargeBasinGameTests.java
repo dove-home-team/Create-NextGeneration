@@ -1,6 +1,7 @@
 package io.github.dovehome.create.next.generation.blockentity;
 
 import com.simibubi.create.AllBlocks;
+import com.simibubi.create.content.logistics.chute.ChuteBlockEntity;
 import com.simibubi.create.content.processing.basin.BasinRecipe;
 import com.simibubi.create.content.processing.recipe.HeatCondition;
 import com.simibubi.create.content.processing.recipe.ProcessingOutput;
@@ -8,11 +9,14 @@ import com.simibubi.create.content.processing.recipe.ProcessingRecipeBuilder;
 import com.simibubi.create.foundation.fluid.FluidIngredient;
 import io.github.dovehome.create.next.generation.CNGBlocks;
 import io.github.dovehome.create.next.generation.CreateNextGeneration;
+import io.github.dovehome.create.next.generation.block.LargeBasinBlock;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -20,6 +24,7 @@ import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.AABB;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler;
@@ -119,6 +124,52 @@ public class LargeBasinGameTests {
                 "Expected no clay balls to be inserted into a full input inventory");
             helper.assertTrue(countItems(controller.getOutputInventory(), Items.CLAY_BALL) == 3,
                 "Expected clay balls to be buffered in output inventory when input is full");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(templateNamespace = "forge", template = "empty5x4x5", timeoutTicks = 120)
+    public static void chuteOutputStatePrioritizesChuteOverInputInventory(GameTestHelper helper) {
+        placeLargeBasin(helper, DEFAULT_ORIGIN, 2);
+
+        helper.runAtTickTime(5, () -> {
+            LargeBasinBlockEntity controller = requireController(helper, DEFAULT_ORIGIN, 2);
+            BlockPos chutePos = controller.getBlockPos().below().north();
+            helper.getLevel().setBlockAndUpdate(chutePos, AllBlocks.CHUTE.getDefaultState());
+            helper.getLevel().setBlockAndUpdate(chutePos.below(), Blocks.STONE.defaultBlockState());
+        });
+
+        helper.runAtTickTime(6, () -> {
+            LargeBasinBlockEntity controller = requireController(helper, DEFAULT_ORIGIN, 2);
+            controller.onWrenched(Direction.NORTH);
+
+            helper.assertTrue(controller.getBlockState().getValue(LargeBasinBlock.EXPORT),
+                "Expected Large Basin to enter chute output state after wrenching toward a chute");
+
+            boolean accepted = controller.acceptOutputs(List.of(new ItemStack(Items.CLAY_BALL, 3)), List.of(), false);
+
+            helper.assertTrue(accepted, "Expected Large Basin to accept outputs while chute output state is active");
+            helper.assertTrue(countItems(controller.getInputInventory(), Items.CLAY_BALL) == 0,
+                "Expected chute output state to keep finished items out of the input inventory");
+            helper.assertTrue(countItems(controller.getOutputInventory(), Items.CLAY_BALL) == 0,
+                "Expected chute output state to avoid buffering items in the output inventory when a chute is present");
+        });
+
+        helper.runAtTickTime(20, () -> {
+            LargeBasinBlockEntity controller = requireController(helper, DEFAULT_ORIGIN, 2);
+            BlockPos chutePos = controller.getBlockPos().below().north();
+            BlockEntity blockEntity = helper.getLevel().getBlockEntity(chutePos);
+            helper.assertTrue(blockEntity instanceof ChuteBlockEntity,
+                "Expected a chute block entity at the Large Basin export position");
+            if (!(blockEntity instanceof ChuteBlockEntity chute)) {
+                return;
+            }
+
+            ItemStack chuteStack = chute.getItem();
+            int visibleItems = countNearbyItemEntities(helper, chutePos, Items.CLAY_BALL);
+            int exportedItems = (chuteStack.is(Items.CLAY_BALL) ? chuteStack.getCount() : 0) + visibleItems;
+            helper.assertTrue(exportedItems == 3,
+                "Expected clay balls to appear on the chute output path, got chute=" + chuteStack + ", nearbyEntities=" + visibleItems);
             helper.succeed();
         });
     }
@@ -301,6 +352,16 @@ public class LargeBasinGameTests {
             ItemStack stack = inventory.getStackInSlot(slot);
             if (stack.is(item)) {
                 total += stack.getCount();
+            }
+        }
+        return total;
+    }
+
+    private static int countNearbyItemEntities(GameTestHelper helper, BlockPos centerPos, net.minecraft.world.item.Item item) {
+        int total = 0;
+        for (ItemEntity entity : helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(centerPos).inflate(1.5D))) {
+            if (entity.getItem().is(item)) {
+                total += entity.getItem().getCount();
             }
         }
         return total;
