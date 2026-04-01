@@ -20,6 +20,7 @@
         "MixinBoilerData",
         "MixinBoilerHeater",
         "MixinConnectivityHandler",
+        "MixinFluidTankBlockEntity",
         "MixinHeatCondition",
         "MixinHeatLevel",
         "MixinProcessingRecipe",

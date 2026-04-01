@@ -2,15 +2,12 @@ package io.github.dovehome.create.next.generation.config;
 
 
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.Items;
 import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.registries.ForgeRegistries;
 
-import java.util.Arrays;
-import java.util.List;
-
 public class CreateNextGenerationConfig {
     public static final ForgeConfigSpec GENERAL_SPEC;
+    public static ForgeConfigSpec.IntValue FLUID_TANK_RECIPE_RATE;
 
 
     static {
@@ -28,8 +25,16 @@ public class CreateNextGenerationConfig {
     }
 
     private static void setupConfig(ForgeConfigSpec.Builder builder) {
+        builder.push("recipes");
+        builder.push("fluidTank");
+        FLUID_TANK_RECIPE_RATE = builder
+            .comment("Millibuckets converted per tick for fluid tank recipes.")
+            .defineInRange("rate", 50, 1, Integer.MAX_VALUE);
+        builder.pop();
+        builder.pop();
+    }
 
-
-
+    public static int fluidTankRecipeRate() {
+        return FLUID_TANK_RECIPE_RATE.get();
     }
 }
