@@ -14,6 +14,7 @@ public class CreateNextGenerationConfig {
     public static ForgeConfigSpec.IntValue FLUID_VAULT_INFINITE_THRESHOLD_BUCKETS;
     public static ForgeConfigSpec.ConfigValue<List<? extends String>> FLUID_VAULT_INFINITE_FLUIDS;
     public static ForgeConfigSpec.BooleanValue ITEM_VAULT_INFINITE_EXTRACTION_ENABLED;
+    public static ForgeConfigSpec.IntValue FASTER_MECHANICAL_PUMP_SPEED_MULTIPLIER;
 
 
     static {
@@ -64,6 +65,12 @@ public class CreateNextGenerationConfig {
             .comment("Allow item vaults with at least 1024 stacks of the same item to extract without consuming stored items.")
             .define("infiniteExtraction", false);
         builder.pop();
+
+        builder.push("fasterMechanicalPump");
+        FASTER_MECHANICAL_PUMP_SPEED_MULTIPLIER = builder
+            .comment("Pressure multiplier applied by the faster mechanical pump relative to Create's vanilla pump.")
+            .defineInRange("speedMultiplier", 2, 1, 16);
+        builder.pop();
         builder.pop();
     }
 
@@ -88,5 +95,9 @@ public class CreateNextGenerationConfig {
 
     public static boolean itemVaultInfiniteExtractionEnabled() {
         return ITEM_VAULT_INFINITE_EXTRACTION_ENABLED.get();
+    }
+
+    public static int fasterMechanicalPumpSpeedMultiplier() {
+        return FASTER_MECHANICAL_PUMP_SPEED_MULTIPLIER.get();
     }
 }

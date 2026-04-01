@@ -3,6 +3,7 @@
   "item.createnextgeneration.smart_filter": "智能过滤器",
   "block.createnextgeneration.large_basin": "大型工作盆",
   "block.createnextgeneration.entity_detector": "实体探测器",
+  "block.createnextgeneration.faster_mechanical_pump": "高速机械泵",
 
   "createnextgeneration.gui.goggles.burner_stat": "燃烧室状态：%1$s",
   "createnextgeneration.gui.goggles.burner_stat.none": "空",

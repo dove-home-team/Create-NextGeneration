@@ -4,6 +4,7 @@ import com.simibubi.create.AllTags;
 import com.simibubi.create.foundation.data.AssetLookup;
 import com.tterrag.registrate.util.entry.BlockEntry;
 import io.github.dovehome.create.next.generation.block.EntityDetectorBlock;
+import io.github.dovehome.create.next.generation.block.FasterMechanicalPumpBlock;
 import io.github.dovehome.create.next.generation.block.LargeBasinBlock;
 import io.github.dovehome.create.next.generation.block.LargeBasinGenerator;
 import net.minecraft.world.item.Rarity;
@@ -25,6 +26,14 @@ public class CNGBlocks {
 
     public static final BlockEntry<EntityDetectorBlock> ENTITY_DETECTOR_BLOCK =
             CreateNextGeneration.registrate().block("entity_detector", EntityDetectorBlock::new)
+                    .transform(pickaxeOnly())
+                    .tag(AllTags.AllBlockTags.SAFE_NBT.tag)
+                    .properties(p -> p.strength(3.0f))
+                    .simpleItem()
+                    .register();
+
+    public static final BlockEntry<FasterMechanicalPumpBlock> FASTER_MECHANICAL_PUMP =
+            CreateNextGeneration.registrate().block("faster_mechanical_pump", FasterMechanicalPumpBlock::new)
                     .transform(pickaxeOnly())
                     .tag(AllTags.AllBlockTags.SAFE_NBT.tag)
                     .properties(p -> p.strength(3.0f))

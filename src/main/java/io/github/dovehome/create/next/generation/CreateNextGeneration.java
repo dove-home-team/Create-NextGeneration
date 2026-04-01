@@ -10,6 +10,7 @@ import io.github.dovehome.create.next.generation.item.filter.SmartFilterGameTest
 import io.github.dovehome.create.next.generation.item.filter.attribute.CNGItemAttributeTypes;
 import io.github.dovehome.create.next.generation.particles.CNGParticleTypes;
 import io.github.dovehome.create.next.generation.recipe.FanProcessingGameTests;
+import io.github.dovehome.create.next.generation.blockentity.FasterMechanicalPumpGameTests;
 import io.github.dovehome.create.next.generation.blockentity.LargeBasinGameTests;
 import io.github.dovehome.create.next.generation.blockentity.ItemVaultGameTests;
 import io.github.dovehome.create.next.generation.blockentity.EntityDetectorGameTests;
@@ -95,5 +96,6 @@ public class CreateNextGeneration {
         event.register(FluidTankRecipeGameTests.class);
         event.register(SmartFilterGameTests.class);
         event.register(EntityDetectorGameTests.class);
+        event.register(FasterMechanicalPumpGameTests.class);
     }
 }
