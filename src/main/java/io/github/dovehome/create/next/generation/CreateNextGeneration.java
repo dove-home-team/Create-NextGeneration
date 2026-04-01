@@ -9,6 +9,7 @@ import io.github.dovehome.create.next.generation.blockentity.LargeBasinGameTests
 import io.github.dovehome.create.next.generation.blockentity.ItemVaultGameTests;
 import io.github.dovehome.create.next.generation.blockentity.behaviour.LargeBasinSpoutingBehaviour;
 import io.github.dovehome.create.next.generation.blockies.tile.FluidVaultGameTests;
+import io.github.dovehome.create.next.generation.recipe.AssemblySupportGameTests;
 import io.github.dovehome.create.next.generation.recipe.CNGRecipeTypes;
 import io.github.dovehome.create.next.generation.recipe.DepotRecipeGameTests;
 import io.github.dovehome.create.next.generation.recipe.FluidTankRecipeGameTests;
@@ -72,6 +73,7 @@ public class CreateNextGeneration {
         event.register(LargeBasinGameTests.class);
         event.register(ItemVaultGameTests.class);
         event.register(FluidVaultGameTests.class);
+        event.register(AssemblySupportGameTests.class);
         event.register(DepotRecipeGameTests.class);
         event.register(FluidTankRecipeGameTests.class);
     }
