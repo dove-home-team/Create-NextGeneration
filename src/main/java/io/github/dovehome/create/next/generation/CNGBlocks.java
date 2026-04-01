@@ -3,6 +3,7 @@ package io.github.dovehome.create.next.generation;
 import com.simibubi.create.AllTags;
 import com.simibubi.create.foundation.data.AssetLookup;
 import com.tterrag.registrate.util.entry.BlockEntry;
+import io.github.dovehome.create.next.generation.block.EntityDetectorBlock;
 import io.github.dovehome.create.next.generation.block.LargeBasinBlock;
 import io.github.dovehome.create.next.generation.block.LargeBasinGenerator;
 import net.minecraft.world.item.Rarity;
@@ -20,6 +21,14 @@ public class CNGBlocks {
                     .properties(p -> p.rarity(Rarity.EPIC))
                     .model(AssetLookup.customBlockItemModel("large_basin", "block_single"))
                     .build()
+                    .register();
+
+    public static final BlockEntry<EntityDetectorBlock> ENTITY_DETECTOR_BLOCK =
+            CreateNextGeneration.registrate().block("entity_detector", EntityDetectorBlock::new)
+                    .transform(pickaxeOnly())
+                    .tag(AllTags.AllBlockTags.SAFE_NBT.tag)
+                    .properties(p -> p.strength(3.0f))
+                    .simpleItem()
                     .register();
 
 

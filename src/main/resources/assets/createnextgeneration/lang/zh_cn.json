@@ -2,6 +2,7 @@
   "itemGroup.createnextgeneration": "创想次世代",
   "item.createnextgeneration.smart_filter": "智能过滤器",
   "block.createnextgeneration.large_basin": "大型工作盆",
+  "block.createnextgeneration.entity_detector": "实体探测器",
 
   "createnextgeneration.gui.goggles.burner_stat": "燃烧室状态：%1$s",
   "createnextgeneration.gui.goggles.burner_stat.none": "空",
