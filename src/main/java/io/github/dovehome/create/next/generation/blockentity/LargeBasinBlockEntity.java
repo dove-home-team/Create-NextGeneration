@@ -2,8 +2,10 @@ package io.github.dovehome.create.next.generation.blockentity;
 
 import com.simibubi.create.api.connectivity.ConnectivityHandler;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
+import com.simibubi.create.content.fluids.pipes.FluidPipeBlock;
 import com.simibubi.create.content.kinetics.belt.behaviour.DirectBeltInputBehaviour;
 import com.simibubi.create.content.kinetics.mixer.MechanicalMixerBlockEntity;
+import com.simibubi.create.content.logistics.funnel.FunnelBlock;
 import com.simibubi.create.content.processing.basin.BasinBlock;
 import com.simibubi.create.content.processing.basin.BasinBlockEntity;
 import com.simibubi.create.foundation.blockEntity.IMultiBlockEntityContainer;
@@ -27,6 +29,7 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.HopperBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -133,6 +136,39 @@ public class LargeBasinBlockEntity extends BasinBlockEntity implements IHaveGogg
         if (oldFluid != null) {
             oldFluid.invalidate();
         }
+    }
+
+    private boolean canAccessItemCapability(Direction side) {
+        if (side == null || level == null) {
+            return true;
+        }
+
+        BlockState adjacentState = level.getBlockState(worldPosition.relative(side));
+        Block adjacentBlock = adjacentState.getBlock();
+        return adjacentBlock instanceof FunnelBlock || adjacentBlock instanceof HopperBlock;
+    }
+
+    private boolean canAccessFluidCapability(Direction side) {
+        if (side == null || level == null) {
+            return true;
+        }
+
+        return level.getBlockState(worldPosition.relative(side)).getBlock() instanceof FluidPipeBlock;
+    }
+
+    public int fillFromSpout(FluidStack fluidStack, boolean simulate) {
+        LargeBasinBlockEntity controllerBE = getControllerBE();
+        if (controllerBE == null || controllerBE.inputTank == null || fluidStack.isEmpty()) {
+            return 0;
+        }
+
+        IFluidHandler handler = controllerBE.inputTank.getCapability().orElse(null);
+        if (handler == null) {
+            return 0;
+        }
+
+        FluidAction action = simulate ? FluidAction.SIMULATE : FluidAction.EXECUTE;
+        return handler.fill(fluidStack.copy(), action);
     }
 
     private int getInventorySizeForWidth(int width) {
@@ -529,9 +565,15 @@ public class LargeBasinBlockEntity extends BasinBlockEntity implements IHaveGogg
             refreshCapability();
         }
         if (isItemHandlerCap(cap)) {
+            if (!canAccessItemCapability(side)) {
+                return LazyOptional.empty();
+            }
             return itemCapability.cast();
         }
         if (isFluidHandlerCap(cap)) {
+            if (!canAccessFluidCapability(side)) {
+                return LazyOptional.empty();
+            }
             return fluidCapability.cast();
         }
         return super.getCapability(cap, side);

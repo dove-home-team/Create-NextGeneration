@@ -2,6 +2,7 @@ package io.github.dovehome.create.next.generation.blockentity;
 
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
+import com.simibubi.create.content.fluids.spout.SpoutBlockEntity;
 import com.simibubi.create.content.kinetics.mixer.MechanicalMixerBlockEntity;
 import com.simibubi.create.content.logistics.chute.ChuteBlockEntity;
 import com.simibubi.create.content.processing.basin.BasinRecipe;
@@ -24,7 +25,9 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.HopperBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
@@ -172,6 +175,90 @@ public class LargeBasinGameTests {
             int exportedItems = (chuteStack.is(Items.CLAY_BALL) ? chuteStack.getCount() : 0) + visibleItems;
             helper.assertTrue(exportedItems == 3,
                 "Expected clay balls to appear on the chute output path, got chute=" + chuteStack + ", nearbyEntities=" + visibleItems);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(templateNamespace = "forge", template = "empty5x4x5", timeoutTicks = 120)
+    public static void itemAutomationRequiresHopperOrFunnel(GameTestHelper helper) {
+        placeLargeBasin(helper, DEFAULT_ORIGIN, 2);
+
+        helper.runAtTickTime(5, () -> {
+            LargeBasinBlockEntity controller = requireController(helper, DEFAULT_ORIGIN, 2);
+            helper.assertTrue(!controller.getCapability(ForgeCapabilities.ITEM_HANDLER, Direction.NORTH).isPresent(),
+                "Expected north item handler access to stay closed without a hopper or funnel");
+
+            BlockPos hopperPos = controller.getBlockPos().above();
+            helper.getLevel().setBlockAndUpdate(hopperPos,
+                Blocks.HOPPER.defaultBlockState().setValue(HopperBlock.FACING, Direction.DOWN));
+
+            BlockEntity blockEntity = helper.getLevel().getBlockEntity(hopperPos);
+            helper.assertTrue(blockEntity instanceof HopperBlockEntity,
+                "Expected a hopper block entity above the Large Basin");
+            if (blockEntity instanceof HopperBlockEntity hopper) {
+                hopper.setItem(0, new ItemStack(Items.CLAY_BALL, 3));
+                hopper.setChanged();
+            }
+
+            helper.assertTrue(controller.getCapability(ForgeCapabilities.ITEM_HANDLER, Direction.UP).isPresent(),
+                "Expected upward item handler access to open for a hopper above the Large Basin");
+        });
+
+        helper.runAtTickTime(50, () -> {
+            LargeBasinBlockEntity controller = requireController(helper, DEFAULT_ORIGIN, 2);
+            helper.assertTrue(countItems(controller.getInputInventory(), Items.CLAY_BALL) == 3,
+                "Expected hopper input to reach the Large Basin input inventory");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(templateNamespace = "forge", template = "empty5x4x5", timeoutTicks = 80)
+    public static void fluidAutomationRequiresPipe(GameTestHelper helper) {
+        placeLargeBasin(helper, DEFAULT_ORIGIN, 2);
+
+        helper.runAtTickTime(5, () -> {
+            LargeBasinBlockEntity controller = requireController(helper, DEFAULT_ORIGIN, 2);
+            helper.assertTrue(!controller.getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.NORTH).isPresent(),
+                "Expected north fluid handler access to stay closed without a fluid pipe");
+
+            helper.getLevel().setBlockAndUpdate(controller.getBlockPos().north(), AllBlocks.FLUID_PIPE.getDefaultState());
+
+            helper.assertTrue(controller.getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.NORTH).isPresent(),
+                "Expected north fluid handler access to open when a fluid pipe is attached");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(templateNamespace = "forge", template = "empty5x4x5", timeoutTicks = 120)
+    public static void spoutCanFillLargeBasin(GameTestHelper helper) {
+        placeLargeBasin(helper, DEFAULT_ORIGIN, 2);
+
+        helper.runAtTickTime(5, () -> {
+            LargeBasinBlockEntity controller = requireController(helper, DEFAULT_ORIGIN, 2);
+            BlockPos spoutPos = controller.getBlockPos().above(2);
+            helper.getLevel().setBlockAndUpdate(spoutPos, AllBlocks.SPOUT.getDefaultState());
+
+            BlockEntity blockEntity = helper.getLevel().getBlockEntity(spoutPos);
+            helper.assertTrue(blockEntity instanceof SpoutBlockEntity,
+                "Expected a spout block entity above the Large Basin");
+            if (!(blockEntity instanceof SpoutBlockEntity spout)) {
+                return;
+            }
+
+            IFluidHandler spoutTank = spout.getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.UP).orElse(null);
+            helper.assertTrue(spoutTank != null, "Expected the spout to expose a fluid handler");
+            if (spoutTank == null) {
+                return;
+            }
+
+            int filled = spoutTank.fill(new FluidStack(Fluids.WATER, 500), IFluidHandler.FluidAction.EXECUTE);
+            helper.assertTrue(filled == 500, "Expected to load 500 mB water into the spout, got " + filled);
+        });
+
+        helper.runAtTickTime(40, () -> {
+            LargeBasinBlockEntity controller = requireController(helper, DEFAULT_ORIGIN, 2);
+            helper.assertTrue(getTotalFluidAmount(controller) == 500,
+                "Expected the spout to fill 500 mB water into the Large Basin, got " + getTotalFluidAmount(controller));
             helper.succeed();
         });
     }

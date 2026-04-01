@@ -1,10 +1,12 @@
 package io.github.dovehome.create.next.generation;
 
 import com.simibubi.create.foundation.data.CreateRegistrate;
+import com.simibubi.create.api.behaviour.spouting.BlockSpoutingBehaviour;
 import io.github.dovehome.create.next.generation.config.CreateNextGenerationConfig;
 import io.github.dovehome.create.next.generation.item.CNGCreativeModeTabs;
 import io.github.dovehome.create.next.generation.particles.CNGParticleTypes;
 import io.github.dovehome.create.next.generation.blockentity.LargeBasinGameTests;
+import io.github.dovehome.create.next.generation.blockentity.behaviour.LargeBasinSpoutingBehaviour;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.RegisterGameTestsEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -55,6 +57,9 @@ public class CreateNextGeneration {
 
     private void setup(final FMLCommonSetupEvent event) {
         logger.info("Initialization Create Next Generation Mod");
+        event.enqueueWork(() -> BlockSpoutingBehaviour.BY_BLOCK_ENTITY.register(
+            CNGBlockEntityTypes.LARGE_BASIN.get(),
+            LargeBasinSpoutingBehaviour.INSTANCE));
     }
 
     private void registerGameTests(final RegisterGameTestsEvent event) {
