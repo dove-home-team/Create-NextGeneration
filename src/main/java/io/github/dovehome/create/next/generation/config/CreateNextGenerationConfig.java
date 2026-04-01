@@ -13,6 +13,7 @@ public class CreateNextGenerationConfig {
     public static ForgeConfigSpec.IntValue FLUID_TANK_RECIPE_RATE;
     public static ForgeConfigSpec.IntValue FLUID_VAULT_INFINITE_THRESHOLD_BUCKETS;
     public static ForgeConfigSpec.ConfigValue<List<? extends String>> FLUID_VAULT_INFINITE_FLUIDS;
+    public static ForgeConfigSpec.BooleanValue ITEM_VAULT_INFINITE_EXTRACTION_ENABLED;
 
 
     static {
@@ -57,6 +58,12 @@ public class CreateNextGenerationConfig {
                 () -> List.of("minecraft:water", "minecraft:lava", "create:chocolate"),
                 CreateNextGenerationConfig::isValidFluid);
         builder.pop();
+
+        builder.push("itemVault");
+        ITEM_VAULT_INFINITE_EXTRACTION_ENABLED = builder
+            .comment("Allow item vaults with at least 1024 stacks of the same item to extract without consuming stored items.")
+            .define("infiniteExtraction", false);
+        builder.pop();
         builder.pop();
     }
 
@@ -77,5 +84,9 @@ public class CreateNextGenerationConfig {
         }
 
         return false;
+    }
+
+    public static boolean itemVaultInfiniteExtractionEnabled() {
+        return ITEM_VAULT_INFINITE_EXTRACTION_ENABLED.get();
     }
 }

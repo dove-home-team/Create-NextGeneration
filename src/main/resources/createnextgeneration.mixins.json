@@ -24,6 +24,7 @@
         "MixinFluidTankBlockEntity",
         "MixinHeatCondition",
         "MixinHeatLevel",
+        "MixinItemVaultBlockEntity",
         "MixinProcessingRecipe",
         "MixinProcessingRecipeJS",
         "RecipeWrapperAccessor",
