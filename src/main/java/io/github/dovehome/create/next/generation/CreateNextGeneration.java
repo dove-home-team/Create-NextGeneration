@@ -7,6 +7,7 @@ import io.github.dovehome.create.next.generation.fan.CNGFanProcessingTypes;
 import io.github.dovehome.create.next.generation.item.CNGCreativeModeTabs;
 import io.github.dovehome.create.next.generation.item.CNGItems;
 import io.github.dovehome.create.next.generation.item.filter.SmartFilterGameTests;
+import io.github.dovehome.create.next.generation.item.redstone.WirelessSignalFilterGameTests;
 import io.github.dovehome.create.next.generation.item.filter.attribute.CNGItemAttributeTypes;
 import io.github.dovehome.create.next.generation.particles.CNGParticleTypes;
 import io.github.dovehome.create.next.generation.recipe.FanProcessingGameTests;
@@ -97,5 +98,6 @@ public class CreateNextGeneration {
         event.register(SmartFilterGameTests.class);
         event.register(EntityDetectorGameTests.class);
         event.register(FasterMechanicalPumpGameTests.class);
+        event.register(WirelessSignalFilterGameTests.class);
     }
 }

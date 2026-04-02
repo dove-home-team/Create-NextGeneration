@@ -32,6 +32,8 @@
         "MixinItemVaultBlockEntity",
         "MixinProcessingRecipe",
         "MixinProcessingRecipeJS",
+        "MixinRedstoneLinkBlock",
+        "MixinRedstoneLinkBlockEntity",
         "MixinSplashingRecipe",
         "RecipeWrapperAccessor",
         "TankSegmentAccessor"
