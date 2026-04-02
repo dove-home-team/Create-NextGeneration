@@ -5,7 +5,9 @@
   "block.createnextgeneration.large_basin": "大型工作盆",
   "block.createnextgeneration.entity_detector": "实体探测器",
   "block.createnextgeneration.faster_mechanical_pump": "高速机械泵",
+  "block.createnextgeneration.power_molding_machine": "动力压模机",
   "createnextgeneration.redstone_link.signal_strength": "目标信号强度",
+  "createnextgeneration.power_molding_machine.mold": "已安装模具：%1$s",
 
   "createnextgeneration.gui.goggles.burner_stat": "燃烧室状态：%1$s",
   "createnextgeneration.gui.goggles.burner_stat.none": "空",

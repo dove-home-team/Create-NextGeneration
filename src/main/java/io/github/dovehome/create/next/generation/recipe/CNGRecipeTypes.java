@@ -24,7 +24,8 @@ public enum CNGRecipeTypes implements IRecipeTypeInfo {
     DRYING(DryingRecipe::new),
     FREEZING(FreezingRecipe::new),
     BLAZING(BlazingRecipe::new),
-    LINGERING(LingeringRecipe::new);
+    LINGERING(LingeringRecipe::new),
+    POWER_MOLDING(PowerMoldingRecipe::new);
 
     private final ResourceLocation id;
     private final RegistryObject<RecipeSerializer<?>> serializerObject;

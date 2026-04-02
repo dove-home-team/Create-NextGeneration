@@ -27,6 +27,7 @@ public class CreateNextGenerationKJSPlugin extends KubeJSPlugin {
             event.register(CNGRecipeTypes.FREEZING.getId(), schema);
             event.register(CNGRecipeTypes.BLAZING.getId(), schema);
             event.register(CNGRecipeTypes.LINGERING.getId(), schema);
+            event.register(CNGRecipeTypes.POWER_MOLDING.getId(), schema);
         } catch (ReflectiveOperationException ignored) {
         }
     }

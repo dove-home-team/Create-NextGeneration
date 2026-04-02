@@ -15,6 +15,7 @@ import io.github.dovehome.create.next.generation.blockentity.FasterMechanicalPum
 import io.github.dovehome.create.next.generation.blockentity.LargeBasinGameTests;
 import io.github.dovehome.create.next.generation.blockentity.ItemVaultGameTests;
 import io.github.dovehome.create.next.generation.blockentity.EntityDetectorGameTests;
+import io.github.dovehome.create.next.generation.blockentity.PowerMoldingMachineGameTests;
 import io.github.dovehome.create.next.generation.blockentity.behaviour.LargeBasinSpoutingBehaviour;
 import io.github.dovehome.create.next.generation.blockies.tile.FluidVaultGameTests;
 import io.github.dovehome.create.next.generation.recipe.AssemblySupportGameTests;
@@ -99,5 +100,6 @@ public class CreateNextGeneration {
         event.register(EntityDetectorGameTests.class);
         event.register(FasterMechanicalPumpGameTests.class);
         event.register(WirelessSignalFilterGameTests.class);
+        event.register(PowerMoldingMachineGameTests.class);
     }
 }

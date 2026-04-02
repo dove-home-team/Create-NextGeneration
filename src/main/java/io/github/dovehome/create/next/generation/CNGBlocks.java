@@ -7,6 +7,7 @@ import io.github.dovehome.create.next.generation.block.EntityDetectorBlock;
 import io.github.dovehome.create.next.generation.block.FasterMechanicalPumpBlock;
 import io.github.dovehome.create.next.generation.block.LargeBasinBlock;
 import io.github.dovehome.create.next.generation.block.LargeBasinGenerator;
+import io.github.dovehome.create.next.generation.block.PowerMoldingMachineBlock;
 import net.minecraft.world.item.Rarity;
 
 import static com.simibubi.create.foundation.data.TagGen.pickaxeOnly;
@@ -37,6 +38,14 @@ public class CNGBlocks {
                     .transform(pickaxeOnly())
                     .tag(AllTags.AllBlockTags.SAFE_NBT.tag)
                     .properties(p -> p.strength(3.0f))
+                    .simpleItem()
+                    .register();
+
+    public static final BlockEntry<PowerMoldingMachineBlock> POWER_MOLDING_MACHINE =
+            CreateNextGeneration.registrate().block("power_molding_machine", PowerMoldingMachineBlock::new)
+                    .transform(pickaxeOnly())
+                    .tag(AllTags.AllBlockTags.SAFE_NBT.tag)
+                    .properties(p -> p.strength(3.5f))
                     .simpleItem()
                     .register();
 

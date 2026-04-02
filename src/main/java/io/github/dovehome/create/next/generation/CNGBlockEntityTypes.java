@@ -3,10 +3,12 @@ package io.github.dovehome.create.next.generation;
 import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.content.fluids.pump.PumpRenderer;
 import com.simibubi.create.content.kinetics.base.SingleAxisRotatingVisual;
+import com.simibubi.create.content.kinetics.press.MechanicalPressRenderer;
 import com.tterrag.registrate.util.entry.BlockEntityEntry;
 import io.github.dovehome.create.next.generation.blockentity.EntityDetectorBlockEntity;
 import io.github.dovehome.create.next.generation.blockentity.FasterMechanicalPumpBlockEntity;
 import io.github.dovehome.create.next.generation.blockentity.LargeBasinBlockEntity;
+import io.github.dovehome.create.next.generation.blockentity.PowerMoldingMachineBlockEntity;
 
 import static io.github.dovehome.create.next.generation.CreateNextGeneration.registrate;
 
@@ -29,6 +31,12 @@ public class CNGBlockEntityTypes {
                 .visual(() -> SingleAxisRotatingVisual.ofZ(AllPartialModels.MECHANICAL_PUMP_COG))
                 .validBlocks(CNGBlocks.FASTER_MECHANICAL_PUMP)
                 .renderer(() -> PumpRenderer::new)
+                .register();
+
+            public static final BlockEntityEntry<PowerMoldingMachineBlockEntity> POWER_MOLDING_MACHINE = registrate()
+                .blockEntity("power_molding_machine", PowerMoldingMachineBlockEntity::new)
+                .validBlocks(CNGBlocks.POWER_MOLDING_MACHINE)
+                .renderer(() -> MechanicalPressRenderer::new)
                 .register();
 
     public static void init() {
