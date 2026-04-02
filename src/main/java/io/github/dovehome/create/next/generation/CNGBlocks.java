@@ -8,6 +8,7 @@ import io.github.dovehome.create.next.generation.block.FasterMechanicalPumpBlock
 import io.github.dovehome.create.next.generation.block.LargeBasinBlock;
 import io.github.dovehome.create.next.generation.block.LargeBasinGenerator;
 import io.github.dovehome.create.next.generation.block.PowerMoldingMachineBlock;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.world.item.Rarity;
 
 import static com.simibubi.create.foundation.data.TagGen.pickaxeOnly;
@@ -19,6 +20,7 @@ public class CNGBlocks {
                     .transform(pickaxeOnly())
                     .tag(AllTags.AllBlockTags.SAFE_NBT.tag)
                     .blockstate(new LargeBasinGenerator()::generate)
+                    .addLayer(() -> RenderType::cutoutMipped)
                     .item()
                     .properties(p -> p.rarity(Rarity.EPIC))
                     .model(AssetLookup.customBlockItemModel("large_basin", "block_single"))

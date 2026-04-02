@@ -69,6 +69,7 @@ public class LargeBasinBlockEntity extends BasinBlockEntity implements IHaveGogg
     protected BlockPos lastKnownPos;
     protected boolean updateConnectivity;
     protected int width = 1;
+    private int recipeCheckCooldown = 20;
 
     private FilteringBehaviour filtering;
     private boolean filteringEnabled = false;
@@ -305,6 +306,37 @@ public class LargeBasinBlockEntity extends BasinBlockEntity implements IHaveGogg
         return Integer.compare(first.getY(), second.getY());
     }
 
+    private BlockPos getMultiOrigin() {
+        LargeBasinBlockEntity controllerBE = getControllerBE();
+        if (controllerBE == null || controllerBE.level == null || controllerBE.width <= 1) {
+            return worldPosition;
+        }
+
+        if (!controllerBE.isController()) {
+            return controllerBE.getMultiOrigin();
+        }
+
+        BlockPos origin = controllerBE.worldPosition;
+        int radius = controllerBE.width - 1;
+        for (int xOffset = -radius; xOffset <= radius; xOffset++) {
+            for (int zOffset = -radius; zOffset <= radius; zOffset++) {
+                BlockPos candidate = controllerBE.worldPosition.offset(xOffset, 0, zOffset);
+                BlockEntity blockEntity = controllerBE.level.getBlockEntity(candidate);
+                if (!(blockEntity instanceof LargeBasinBlockEntity basin)) {
+                    continue;
+                }
+                if (!controllerBE.worldPosition.equals(basin.getController())) {
+                    continue;
+                }
+                if (comparePositions(candidate, origin) < 0) {
+                    origin = candidate;
+                }
+            }
+        }
+
+        return origin;
+    }
+
     private LargeBasinBlock.Shape getShapeForOffsets(int xOffset, int zOffset) {
         if (width == 1) {
             return LargeBasinBlock.Shape.SINGLE;
@@ -371,8 +403,9 @@ public class LargeBasinBlockEntity extends BasinBlockEntity implements IHaveGogg
             return controllerBE.getStructuralFacing(pos);
         }
 
-        int xOffset = pos.getX() - worldPosition.getX();
-        int zOffset = pos.getZ() - worldPosition.getZ();
+        BlockPos origin = getMultiOrigin();
+        int xOffset = pos.getX() - origin.getX();
+        int zOffset = pos.getZ() - origin.getZ();
         return getStructuralFacingForOffsets(xOffset, zOffset);
     }
 
@@ -459,14 +492,18 @@ public class LargeBasinBlockEntity extends BasinBlockEntity implements IHaveGogg
             return null;
         }
 
+        BlockPos origin = controllerBE.getMultiOrigin();
         BlockPos successor = null;
         for (int xOffset = 0; xOffset < controllerBE.width; xOffset++) {
             for (int zOffset = 0; zOffset < controllerBE.width; zOffset++) {
-                BlockPos candidate = controllerBE.worldPosition.offset(xOffset, 0, zOffset);
+                BlockPos candidate = origin.offset(xOffset, 0, zOffset);
                 if (candidate.equals(worldPosition)) {
                     continue;
                 }
-                if (!(controllerBE.level.getBlockEntity(candidate) instanceof LargeBasinBlockEntity)) {
+                if (!(controllerBE.level.getBlockEntity(candidate) instanceof LargeBasinBlockEntity basin)) {
+                    continue;
+                }
+                if (!controllerBE.worldPosition.equals(basin.getController())) {
                     continue;
                 }
                 if (successor == null || comparePositions(candidate, successor) < 0) {
@@ -556,7 +593,31 @@ public class LargeBasinBlockEntity extends BasinBlockEntity implements IHaveGogg
 
     @Override
     public void lazyTick() {
-        super.lazyTick();
+        if (level == null) {
+            return;
+        }
+
+        if (!level.isClientSide) {
+            if (recipeCheckCooldown-- > 0) {
+                return;
+            }
+
+            recipeCheckCooldown = 20;
+            if (isEmpty()) {
+                return;
+            }
+
+            notifyChangeOfContents();
+            return;
+        }
+
+        BlockEntity blockEntity = level.getBlockEntity(worldPosition.above(2));
+        if (!(blockEntity instanceof MechanicalMixerBlockEntity mixer)) {
+            setAreFluidsMoving(false);
+            return;
+        }
+
+        setAreFluidsMoving(mixer.running && mixer.runningTicks <= 20);
     }
 
     @Override
@@ -582,21 +643,30 @@ public class LargeBasinBlockEntity extends BasinBlockEntity implements IHaveGogg
     private void formLargeBasin() {
         if (!isController())
             return;
+
+        BlockPos origin = getMultiOrigin();
         for (int xOffset = 0; xOffset < width; xOffset++) {
             for (int zOffset = 0; zOffset < width; zOffset++) {
 
-                BlockPos pos = this.worldPosition.offset(xOffset, 0, zOffset);
+                BlockPos pos = origin.offset(xOffset, 0, zOffset);
                 BlockState blockState = level.getBlockState(pos);
                 if (!(blockState.getBlock() instanceof LargeBasinBlock))
+                    continue;
+
+                BlockEntity blockEntity = level.getBlockEntity(pos);
+                if (!(blockEntity instanceof LargeBasinBlockEntity basin))
+                    continue;
+                if (!worldPosition.equals(basin.getController()))
                     continue;
 
                 LargeBasinBlock.Shape shape = getShapeForOffsets(xOffset, zOffset);
                 Direction structuralFacing = getStructuralFacingForOffsets(xOffset, zOffset);
                 boolean exporting = pos.equals(worldPosition) && blockState.getValue(LargeBasinBlock.EXPORT);
                 Direction facing = exporting ? blockState.getValue(LargeBasinBlock.FACING) : structuralFacing;
-                level.setBlock(pos, blockState.setValue(LargeBasinBlock.SHAPE, shape)
+                BlockState updatedState = blockState.setValue(LargeBasinBlock.SHAPE, shape)
                     .setValue(LargeBasinBlock.FACING, facing)
-                    .setValue(LargeBasinBlock.EXPORT, exporting), 22);
+                    .setValue(LargeBasinBlock.EXPORT, exporting);
+                level.setBlock(pos, updatedState, 22);
 //                    level.getChunkSource()
 //                            .getLightEngine()
 //                            .checkBlock(pos);

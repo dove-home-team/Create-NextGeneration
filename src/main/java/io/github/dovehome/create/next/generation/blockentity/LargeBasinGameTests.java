@@ -28,6 +28,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HopperBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
@@ -53,6 +54,19 @@ public class LargeBasinGameTests {
             assertBasinWidth(helper, controller, 2);
             assertInventorySlots(helper, controller, 16);
             assertSharedController(helper, DEFAULT_ORIGIN, 2, controller.getBlockPos());
+            helper.succeed();
+        });
+    }
+
+    @GameTest(templateNamespace = "forge", template = "empty5x4x5", timeoutTicks = 80)
+    public static void formsTwoByTwoWithExpectedCornerStates(GameTestHelper helper) {
+        placeLargeBasin(helper, DEFAULT_ORIGIN, 2);
+
+        helper.runAtTickTime(5, () -> {
+            assertBasinState(helper, DEFAULT_ORIGIN, LargeBasinBlock.Shape.CORNER_1, Direction.NORTH);
+            assertBasinState(helper, DEFAULT_ORIGIN.offset(1, 0, 0), LargeBasinBlock.Shape.CORNER_1, Direction.EAST);
+            assertBasinState(helper, DEFAULT_ORIGIN.offset(0, 0, 1), LargeBasinBlock.Shape.CORNER_1, Direction.WEST);
+            assertBasinState(helper, DEFAULT_ORIGIN.offset(1, 0, 1), LargeBasinBlock.Shape.CORNER_1, Direction.SOUTH);
             helper.succeed();
         });
     }
@@ -450,6 +464,27 @@ public class LargeBasinGameTests {
                     "Expected controller at " + controllerPos + ", got " + basin.getController() + " for part " + relativePos);
             }
         }
+    }
+
+    private static void assertBasinState(GameTestHelper helper, BlockPos pos, LargeBasinBlock.Shape expectedShape,
+                                         Direction expectedFacing) {
+        BlockPos absolutePos = helper.absolutePos(pos);
+        BlockState state = helper.getLevel().getBlockState(absolutePos);
+        LargeBasinBlockEntity basin = getBasin(helper, pos);
+        helper.assertTrue(state.getBlock() instanceof LargeBasinBlock,
+            "Expected Large Basin block at relative=" + pos + ", absolute=" + absolutePos + ", got " + state.getBlock());
+        if (!(state.getBlock() instanceof LargeBasinBlock)) {
+            return;
+        }
+
+        LargeBasinBlock.Shape actualShape = state.getValue(LargeBasinBlock.SHAPE);
+        Direction actualFacing = state.getValue(LargeBasinBlock.FACING);
+        BlockPos controllerPos = basin == null ? null : basin.getController();
+        int width = basin == null ? -1 : basin.getWidth();
+        helper.assertTrue(actualShape == expectedShape && actualFacing == expectedFacing,
+            "Expected state at relative=" + pos + ", absolute=" + absolutePos + " to be shape=" + expectedShape + ", facing=" + expectedFacing
+                + "; got shape=" + actualShape + ", facing=" + actualFacing
+                + ", controller=" + controllerPos + ", width=" + width);
     }
 
     private static void fillWater(GameTestHelper helper, LargeBasinBlockEntity basin, int amount) {
