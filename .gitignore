@@ -23,4 +23,8 @@ run
 runs
 run-data
 
+# local vscode workspace settings
+.vscode/mcp.json
+.vscode/settings.json
+
 repo
