@@ -21,6 +21,7 @@ import io.github.dovehome.create.next.generation.blockentity.behaviour.LargeBasi
 import io.github.dovehome.create.next.generation.blockies.tile.FluidVaultGameTests;
 import io.github.dovehome.create.next.generation.recipe.AssemblySupportGameTests;
 import io.github.dovehome.create.next.generation.recipe.CNGRecipeTypes;
+import io.github.dovehome.create.next.generation.recipe.KubeJSRecipeSupportGameTests;
 import io.github.dovehome.create.next.generation.recipe.CraftingRecipeGameTests;
 import io.github.dovehome.create.next.generation.recipe.DepotRecipeGameTests;
 import io.github.dovehome.create.next.generation.recipe.FluidTankRecipeGameTests;
@@ -99,6 +100,7 @@ public class CreateNextGeneration {
         event.register(FanProcessingGameTests.class);
         event.register(DepotRecipeGameTests.class);
         event.register(FluidTankRecipeGameTests.class);
+        event.register(KubeJSRecipeSupportGameTests.class);
         event.register(CraftingRecipeGameTests.class);
         event.register(SmartFilterGameTests.class);
         event.register(EntityDetectorGameTests.class);

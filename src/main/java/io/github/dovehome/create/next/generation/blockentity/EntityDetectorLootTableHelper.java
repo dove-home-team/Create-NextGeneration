@@ -22,6 +22,7 @@ import java.io.IOException;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -30,17 +31,9 @@ import java.util.function.Predicate;
 
 final class EntityDetectorLootTableHelper {
     private static final ConcurrentMap<ResourceLocation, Set<Item>> DROP_CACHE = new ConcurrentHashMap<>();
+    private static final ConcurrentMap<ResourceLocation, List<ResourceLocation>> VARIANT_TABLE_CACHE = new ConcurrentHashMap<>();
 
     private EntityDetectorLootTableHelper() {
-    }
-
-    static Set<Item> getPotentialDrops(Level level, LivingEntity entity) {
-        if (level.getServer() == null) {
-            return Collections.emptySet();
-        }
-
-        ResourceLocation lootTableId = entity.getType().getDefaultLootTable();
-        return getPotentialDrops(level, lootTableId);
     }
 
     static Set<Item> getPotentialDrops(Level level, EntityType<?> entityType) {
@@ -48,7 +41,12 @@ final class EntityDetectorLootTableHelper {
             return Collections.emptySet();
         }
 
-        return getPotentialDrops(level, entityType.getDefaultLootTable());
+        ResourceLocation defaultLootTable = entityType.getDefaultLootTable();
+        Set<Item> potentialDrops = new HashSet<>(getPotentialDrops(level, defaultLootTable));
+        for (ResourceLocation variantLootTable : getVariantLootTables(level.getServer().getResourceManager(), defaultLootTable)) {
+            potentialDrops.addAll(getPotentialDrops(level, variantLootTable));
+        }
+        return Set.copyOf(potentialDrops);
     }
 
     static List<ResourceLocation> getMatchingEntityTypes(Level level, Predicate<ItemStack> filterMatcher) {
@@ -89,6 +87,33 @@ final class EntityDetectorLootTableHelper {
     private static Set<Item> getPotentialDrops(Level level, ResourceLocation lootTableId) {
         return DROP_CACHE.computeIfAbsent(lootTableId,
             id -> Collections.unmodifiableSet(loadLootTable(level.getServer().getResourceManager(), id, new HashSet<>())));
+    }
+
+    private static List<ResourceLocation> getVariantLootTables(ResourceManager resourceManager,
+        ResourceLocation lootTableId) {
+        return VARIANT_TABLE_CACHE.computeIfAbsent(lootTableId, id -> {
+            String prefix = "loot_tables/" + id.getPath();
+            Map<ResourceLocation, Resource> resources = resourceManager.listResources(prefix,
+                resourceLocation -> resourceLocation.getNamespace().equals(id.getNamespace())
+                    && resourceLocation.getPath().startsWith(prefix + "/")
+                    && resourceLocation.getPath().endsWith(".json"));
+            if (resources.isEmpty()) {
+                return Collections.emptyList();
+            }
+
+            List<ResourceLocation> variantTables = new ArrayList<>(resources.size());
+            for (ResourceLocation resourceLocation : resources.keySet()) {
+                variantTables.add(toLootTableId(resourceLocation));
+            }
+            variantTables.sort(Comparator.comparing(ResourceLocation::toString));
+            return List.copyOf(variantTables);
+        });
+    }
+
+    private static ResourceLocation toLootTableId(ResourceLocation resourceLocation) {
+        String path = resourceLocation.getPath();
+        return new ResourceLocation(resourceLocation.getNamespace(),
+            path.substring("loot_tables/".length(), path.length() - ".json".length()));
     }
 
     private static Set<Item> loadLootTable(ResourceManager resourceManager, ResourceLocation lootTableId,

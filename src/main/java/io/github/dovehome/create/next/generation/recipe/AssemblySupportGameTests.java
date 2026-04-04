@@ -18,6 +18,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
@@ -66,6 +67,22 @@ public class AssemblySupportGameTests {
             new TestSequencedAssemblyRecipe("assembly_splashing_parent"), 0);
         helper.assertTrue(sequenced.getRecipe() instanceof SplashingRecipe,
             "Expected splashing recipes to be accepted as sequenced assembly steps");
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = "forge", template = "empty5x4x5", timeoutTicks = 20)
+    public static void depotRecipeCanBecomeSequencedStep(GameTestHelper helper) {
+        DepotRecipe recipe = new ProcessingRecipeBuilder<>(DepotRecipe::new,
+            new ResourceLocation(CreateNextGeneration.MODID, "assembly_depot"))
+            .require(Items.IRON_INGOT)
+            .require(Blocks.MAGMA_BLOCK)
+            .output(Items.GOLD_NUGGET)
+            .build();
+
+        SequencedRecipe<?> sequenced = SequencedRecipe.fromJson(new SequencedRecipe<>(recipe).toJson(),
+            new TestSequencedAssemblyRecipe("assembly_depot_parent"), 0);
+        helper.assertTrue(sequenced.getRecipe() instanceof DepotRecipe,
+            "Expected depot recipes to be accepted as sequenced assembly steps");
         helper.succeed();
     }
 

@@ -57,6 +57,51 @@ public class EntityDetectorGameTests {
     }
 
     @GameTest(templateNamespace = "forge", template = "empty5x4x5", timeoutTicks = 30)
+    public static void entityDetectorTreatsWoolAsSheepMarker(GameTestHelper helper) {
+        BlockPos targetPos = DETECTOR_POS.relative(FRONT);
+        helper.setBlock(DETECTOR_POS,
+            CNGBlocks.ENTITY_DETECTOR_BLOCK.getDefaultState().setValue(EntityDetectorBlock.FACING, FRONT));
+        setFilter(helper, new ItemStack(Items.WHITE_WOOL));
+        EntityDetectorBlockEntity blockEntity = requireDetector(helper);
+        spawnNoAiEntity(helper, EntityType.SHEEP, targetPos);
+
+        helper.runAtTickTime(3, () -> {
+            helper.assertTrue(helper.getBlockState(DETECTOR_POS).getValue(EntityDetectorBlock.POWERED),
+                "Expected the entity detector to power when wool is used as a sheep marker");
+            helper.assertTrue(blockEntity.getMatchingEntityTypes().contains(EntityType.SHEEP.builtInRegistryHolder().key().location()),
+                "Expected sheep to appear in the detector preview list for wool filters");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(templateNamespace = "forge", template = "empty5x4x5", timeoutTicks = 40)
+    public static void entityDetectorUsesConfiguredFrontRange(GameTestHelper helper) {
+        BlockPos targetPos = DETECTOR_POS.relative(FRONT, 2).relative(FRONT.getClockWise());
+        helper.setBlock(DETECTOR_POS,
+            CNGBlocks.ENTITY_DETECTOR_BLOCK.getDefaultState().setValue(EntityDetectorBlock.FACING, FRONT));
+
+        EntityDetectorBlockEntity blockEntity = requireDetector(helper);
+        blockEntity.setRange(1);
+        spawnNoAiEntity(helper, EntityType.COW, targetPos);
+
+        helper.runAtTickTime(3, () -> helper.assertTrue(!helper.getBlockState(DETECTOR_POS).getValue(EntityDetectorBlock.POWERED),
+            "Expected size 1 to ignore entities outside the 1x1 frontal area"));
+
+        helper.runAtTickTime(4, () -> blockEntity.setRange(2));
+
+        helper.runAtTickTime(6, () -> helper.assertTrue(!helper.getBlockState(DETECTOR_POS).getValue(EntityDetectorBlock.POWERED),
+            "Expected size 2 to keep the frontal strip at 1x2 and ignore side-adjacent entities"));
+
+        helper.runAtTickTime(7, () -> blockEntity.setRange(3));
+
+        helper.runAtTickTime(10, () -> {
+            helper.assertTrue(helper.getBlockState(DETECTOR_POS).getValue(EntityDetectorBlock.POWERED),
+                "Expected size 3 to expand the frontal area to 3x3 and detect side-adjacent entities");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(templateNamespace = "forge", template = "empty5x4x5", timeoutTicks = 30)
     public static void entityDetectorWithoutFilterMatchesAnyLivingEntity(GameTestHelper helper) {
         BlockPos targetPos = DETECTOR_POS.relative(FRONT);
         helper.setBlock(DETECTOR_POS,

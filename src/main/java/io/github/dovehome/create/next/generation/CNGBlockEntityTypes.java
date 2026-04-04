@@ -6,6 +6,7 @@ import com.simibubi.create.content.kinetics.base.SingleAxisRotatingVisual;
 import com.simibubi.create.content.kinetics.press.MechanicalPressRenderer;
 import com.simibubi.create.foundation.blockEntity.renderer.SmartBlockEntityRenderer;
 import com.tterrag.registrate.util.entry.BlockEntityEntry;
+import io.github.dovehome.create.next.generation.client.EntityDetectorRenderer;
 import io.github.dovehome.create.next.generation.blockentity.EntityDetectorBlockEntity;
 import io.github.dovehome.create.next.generation.blockentity.FasterMechanicalPumpBlockEntity;
 import io.github.dovehome.create.next.generation.blockentity.LargeBasinBlockEntity;
@@ -25,7 +26,7 @@ public class CNGBlockEntityTypes {
         public static final BlockEntityEntry<EntityDetectorBlockEntity> ENTITY_DETECTOR = registrate()
             .blockEntity("entity_detector", EntityDetectorBlockEntity::new)
             .validBlocks(CNGBlocks.ENTITY_DETECTOR_BLOCK)
-            .renderer(() -> SmartBlockEntityRenderer::new)
+            .renderer(() -> EntityDetectorRenderer::new)
             .register();
 
             public static final BlockEntityEntry<FasterMechanicalPumpBlockEntity> FASTER_MECHANICAL_PUMP = registrate()

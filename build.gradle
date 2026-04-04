@@ -146,13 +146,15 @@ dependencies {
     compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:${mixinextras_version}"))
     implementation("io.github.llamalad7:mixinextras-forge:${mixinextras_version}")
     
-    // KubeJS (compile only for KubeJS integration - not included in runtime due to mixin refmap incompatibility in dev environment)
+    // KubeJS integration stays optional for downstream users, but is available in local dev runs.
     modCompileOnly("dev.latvian.mods:kubejs-forge:${kubejs_version}")
     modCompileOnly("dev.latvian.mods:rhino-forge:${rhino_version}")
     modCompileOnly("dev.architectury:architectury-forge:${architectury_version}")
     modCompileOnly("dev.latvian.mods:kubejs-create-forge:${kubejs_create_version}")
-    // Note: KubeJS is NOT included in runtime due to mixin refmap issues in development environment
-    // To test with KubeJS, install it separately in a production environment
+    modLocalRuntime("dev.latvian.mods:kubejs-forge:${kubejs_version}")
+    modLocalRuntime("dev.latvian.mods:rhino-forge:${rhino_version}")
+    modLocalRuntime("dev.architectury:architectury-forge:${architectury_version}")
+    modLocalRuntime("dev.latvian.mods:kubejs-create-forge:${kubejs_create_version}")
     
     // JEI (compile only for JEI integration, runtime optional)
     modCompileOnly("mezz.jei:jei-${minecraft_version}-common-api:${jei_version}")

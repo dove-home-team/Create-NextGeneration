@@ -6,18 +6,46 @@ package io.github.dovehome.create.next.generation.data;
  */
 public interface ProcessingRecipeJSExt {
 
-    void cng$collapseHeated();
+    void collapsed();
 
-    void cng$overloadHeated();
+    void overloaded();
 
-    void cng$hotHeated();
+    void hotHeated();
 
-    void cng$gentlyHeated();
+    void gentlyHeated();
 
-    void cng$ghostHeated();
+    void ghostHeated();
 
-    void cng$dragonBreathing();
+    void dragonBreathing();
 
-    void cng$heatIncompatible();
+    void heatOnly();
+
+    default void cng$collapseHeated() {
+        collapsed();
+    }
+
+    default void cng$overloadHeated() {
+        overloaded();
+    }
+
+    default void cng$hotHeated() {
+        hotHeated();
+    }
+
+    default void cng$gentlyHeated() {
+        gentlyHeated();
+    }
+
+    default void cng$ghostHeated() {
+        ghostHeated();
+    }
+
+    default void cng$dragonBreathing() {
+        dragonBreathing();
+    }
+
+    default void cng$heatIncompatible() {
+        heatOnly();
+    }
 
 }

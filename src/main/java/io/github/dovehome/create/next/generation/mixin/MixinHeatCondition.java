@@ -16,7 +16,7 @@ import java.util.Arrays;
 
 @Mixin(value = HeatCondition.class, remap = false)
 public abstract class MixinHeatCondition {
-
+    @SuppressWarnings("unresolvable-target")
     @Mutable
     @Shadow
     @Final

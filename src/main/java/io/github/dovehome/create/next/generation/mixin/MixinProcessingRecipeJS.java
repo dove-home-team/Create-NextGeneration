@@ -4,7 +4,6 @@ package io.github.dovehome.create.next.generation.mixin;
 import dev.latvian.mods.kubejs.recipe.RecipeJS;
 import io.github.dovehome.create.next.generation.data.ProcessingRecipeJSExt;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 
 /**
  * Mixin for RecipeJS to add extended heat condition support.
@@ -18,7 +17,7 @@ public abstract class MixinProcessingRecipeJS implements ProcessingRecipeJSExt {
      * Set heat requirement to "collapsed" (custom heat level)
      */
     @Override
-    public void cng$collapseHeated() {
+    public void collapsed() {
         ((RecipeJS) (Object) this).json.addProperty("heatRequirement", "collapsed");
     }
 
@@ -26,7 +25,7 @@ public abstract class MixinProcessingRecipeJS implements ProcessingRecipeJSExt {
      * Set heat requirement to "overloaded" (custom heat level)
      */
     @Override
-    public void cng$overloadHeated() {
+    public void overloaded() {
         ((RecipeJS) (Object) this).json.addProperty("heatRequirement", "overloaded");
     }
 
@@ -34,7 +33,7 @@ public abstract class MixinProcessingRecipeJS implements ProcessingRecipeJSExt {
      * Set heat requirement to "hot_heated" (custom heat level)
      */
     @Override
-    public void cng$hotHeated() {
+    public void hotHeated() {
         ((RecipeJS) (Object) this).json.addProperty("heatRequirement", "hot_heated");
     }
 
@@ -42,7 +41,7 @@ public abstract class MixinProcessingRecipeJS implements ProcessingRecipeJSExt {
      * Set heat requirement to "gently_heated" (custom heat level)
      */
     @Override
-    public void cng$gentlyHeated() {
+    public void gentlyHeated() {
         ((RecipeJS) (Object) this).json.addProperty("heatRequirement", "gently_heated");
     }
 
@@ -50,7 +49,7 @@ public abstract class MixinProcessingRecipeJS implements ProcessingRecipeJSExt {
      * Set heat requirement to "ghost_heated" (custom heat level)
      */
     @Override
-    public void cng$ghostHeated() {
+    public void ghostHeated() {
         ((RecipeJS) (Object) this).json.addProperty("heatRequirement", "ghost_heated");
     }
 
@@ -58,15 +57,15 @@ public abstract class MixinProcessingRecipeJS implements ProcessingRecipeJSExt {
      * Set heat requirement to "dragon_breathing" (custom heat level)
      */
     @Override
-    public void cng$dragonBreathing() {
+    public void dragonBreathing() {
         ((RecipeJS) (Object) this).json.addProperty("heatRequirement", "dragon_breathing");
     }
 
     /**
-     * Mark recipe as heat incompatible (only heat, no processing)
+     * Require an exact heat band instead of the default at-least range match.
      */
     @Override
-    public void cng$heatIncompatible() {
+    public void heatOnly() {
         ((RecipeJS) (Object) this).json.addProperty("onlyHeat", true);
     }
 }

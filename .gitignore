@@ -27,4 +27,8 @@ run-data
 .vscode/mcp.json
 .vscode/settings.json
 
+# local tool artifacts and scratch dirs
+.mdg-mcp/
+.tmp_*/
+
 repo
