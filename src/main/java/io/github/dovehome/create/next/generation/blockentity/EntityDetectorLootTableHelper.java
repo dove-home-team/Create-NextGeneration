@@ -8,18 +8,25 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.registries.ForgeRegistries;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.io.IOException;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
+import java.util.function.Predicate;
 
 final class EntityDetectorLootTableHelper {
     private static final ConcurrentMap<ResourceLocation, Set<Item>> DROP_CACHE = new ConcurrentHashMap<>();
@@ -33,6 +40,53 @@ final class EntityDetectorLootTableHelper {
         }
 
         ResourceLocation lootTableId = entity.getType().getDefaultLootTable();
+        return getPotentialDrops(level, lootTableId);
+    }
+
+    static Set<Item> getPotentialDrops(Level level, EntityType<?> entityType) {
+        if (level.getServer() == null) {
+            return Collections.emptySet();
+        }
+
+        return getPotentialDrops(level, entityType.getDefaultLootTable());
+    }
+
+    static List<ResourceLocation> getMatchingEntityTypes(Level level, Predicate<ItemStack> filterMatcher) {
+        if (level.getServer() == null) {
+            return Collections.emptyList();
+        }
+
+        List<ResourceLocation> matchingTypes = new ArrayList<>();
+        for (EntityType<?> entityType : ForgeRegistries.ENTITY_TYPES.getValues()) {
+            Entity entity = entityType.create(level);
+            if (!(entity instanceof LivingEntity)) {
+                continue;
+            }
+
+            Set<Item> potentialDrops = getPotentialDrops(level, entityType);
+            boolean matches = false;
+            for (Item item : potentialDrops) {
+                if (filterMatcher.test(new ItemStack(item))) {
+                    matches = true;
+                    break;
+                }
+            }
+
+            if (!matches) {
+                continue;
+            }
+
+            ResourceLocation typeId = ForgeRegistries.ENTITY_TYPES.getKey(entityType);
+            if (typeId != null) {
+                matchingTypes.add(typeId);
+            }
+        }
+
+        matchingTypes.sort(Comparator.comparing(ResourceLocation::toString));
+        return List.copyOf(matchingTypes);
+    }
+
+    private static Set<Item> getPotentialDrops(Level level, ResourceLocation lootTableId) {
         return DROP_CACHE.computeIfAbsent(lootTableId,
             id -> Collections.unmodifiableSet(loadLootTable(level.getServer().getResourceManager(), id, new HashSet<>())));
     }

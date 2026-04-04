@@ -1,9 +1,25 @@
 {
-  "parent": "minecraft:block/orientable",
+  "parent": "block/block",
   "textures": {
-    "front": "minecraft:block/observer_front_on",
-    "side": "minecraft:block/observer_side",
-    "top": "minecraft:block/observer_top",
-    "bottom": "minecraft:block/observer_back"
-  }
+    "front": "createnextgeneration:block/entity_detector_front_on",
+    "back": "createnextgeneration:block/entity_detector_back_on",
+    "side": "createnextgeneration:block/entity_detector_side",
+    "top": "createnextgeneration:block/entity_detector_top",
+    "bottom": "createnextgeneration:block/entity_detector_side",
+    "particle": "createnextgeneration:block/entity_detector_side"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 0],
+      "to": [16, 16, 16],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 16], "texture": "#back"},
+        "east": {"uv": [0, 0, 16, 16], "texture": "#side"},
+        "south": {"uv": [0, 0, 16, 16], "texture": "#front"},
+        "west": {"uv": [0, 0, 16, 16], "texture": "#side"},
+        "up": {"uv": [0, 0, 16, 16], "texture": "#top"},
+        "down": {"uv": [0, 0, 16, 16], "texture": "#bottom"}
+      }
+    }
+  ]
 }

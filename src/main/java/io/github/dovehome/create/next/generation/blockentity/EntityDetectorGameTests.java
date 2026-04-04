@@ -14,6 +14,9 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RedstoneLampBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
@@ -67,6 +70,84 @@ public class EntityDetectorGameTests {
         });
     }
 
+    @GameTest(templateNamespace = "forge", template = "empty5x4x5", timeoutTicks = 30)
+    public static void entityDetectorDoesNotDetectBehindIt(GameTestHelper helper) {
+        BlockPos rearPos = DETECTOR_POS.relative(FRONT.getOpposite());
+        helper.setBlock(DETECTOR_POS,
+            CNGBlocks.ENTITY_DETECTOR_BLOCK.getDefaultState().setValue(EntityDetectorBlock.FACING, FRONT));
+        spawnNoAiEntity(helper, EntityType.COW, rearPos);
+
+        helper.runAtTickTime(3, () -> {
+            helper.assertTrue(!helper.getBlockState(DETECTOR_POS).getValue(EntityDetectorBlock.POWERED),
+                "Expected the entity detector to ignore entities behind the detection face");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(templateNamespace = "forge", template = "empty5x4x5", timeoutTicks = 30)
+    public static void entityDetectorRespectsConfiguredEntityCount(GameTestHelper helper) {
+        BlockPos targetPos = DETECTOR_POS.relative(FRONT);
+        helper.setBlock(DETECTOR_POS,
+            CNGBlocks.ENTITY_DETECTOR_BLOCK.getDefaultState().setValue(EntityDetectorBlock.FACING, FRONT));
+
+        EntityDetectorBlockEntity blockEntity = requireDetector(helper);
+        blockEntity.configure(1, 2, false);
+        spawnNoAiEntity(helper, EntityType.COW, targetPos);
+
+        helper.runAtTickTime(3, () -> helper.assertTrue(!helper.getBlockState(DETECTOR_POS).getValue(EntityDetectorBlock.POWERED),
+            "Expected the entity detector to stay unpowered until the configured entity count is met"));
+
+        helper.runAtTickTime(4, () -> spawnNoAiEntity(helper, EntityType.SHEEP, targetPos));
+
+        helper.runAtTickTime(7, () -> {
+            helper.assertTrue(helper.getBlockState(DETECTOR_POS).getValue(EntityDetectorBlock.POWERED),
+                "Expected the entity detector to power once the configured entity count is met");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(templateNamespace = "forge", template = "empty5x4x5", timeoutTicks = 30)
+    public static void entityDetectorCanInvertItsSignal(GameTestHelper helper) {
+        helper.setBlock(DETECTOR_POS,
+            CNGBlocks.ENTITY_DETECTOR_BLOCK.getDefaultState().setValue(EntityDetectorBlock.FACING, FRONT));
+
+        EntityDetectorBlockEntity blockEntity = requireDetector(helper);
+        blockEntity.configure(0, 1, true);
+
+        helper.runAtTickTime(3, () -> {
+            helper.assertTrue(helper.getBlockState(DETECTOR_POS).getValue(EntityDetectorBlock.POWERED),
+                "Expected the inverted entity detector to power while no matching entities are present");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(templateNamespace = "forge", template = "empty5x4x5", timeoutTicks = 30)
+    public static void entityDetectorOnlyBlocksRedstoneOnDetectionFace(GameTestHelper helper) {
+        BlockPos frontLampPos = DETECTOR_POS.relative(FRONT);
+        BlockPos rearLampPos = DETECTOR_POS.relative(FRONT.getOpposite());
+        BlockPos sideLampPos = DETECTOR_POS.relative(FRONT.getClockWise());
+        helper.setBlock(DETECTOR_POS,
+            CNGBlocks.ENTITY_DETECTOR_BLOCK.getDefaultState().setValue(EntityDetectorBlock.FACING, FRONT));
+        helper.setBlock(frontLampPos, Blocks.REDSTONE_LAMP.defaultBlockState());
+        helper.setBlock(rearLampPos, Blocks.REDSTONE_LAMP.defaultBlockState());
+        helper.setBlock(sideLampPos, Blocks.REDSTONE_LAMP.defaultBlockState());
+
+        EntityDetectorBlockEntity blockEntity = requireDetector(helper);
+        blockEntity.configure(0, 1, true);
+
+        helper.runAtTickTime(3, () -> {
+            helper.assertTrue(helper.getBlockState(DETECTOR_POS).getValue(EntityDetectorBlock.POWERED),
+                "Expected the entity detector to power while checking redstone-side behaviour");
+            helper.assertTrue(!helper.getBlockState(frontLampPos).getValue(RedstoneLampBlock.LIT),
+                "Expected the detection face lamp to stay dark");
+            helper.assertTrue(helper.getBlockState(rearLampPos).getValue(RedstoneLampBlock.LIT),
+                "Expected the rear face lamp to receive redstone power");
+            helper.assertTrue(helper.getBlockState(sideLampPos).getValue(RedstoneLampBlock.LIT),
+                "Expected side lamps to receive redstone power when the detector powers");
+            helper.succeed();
+        });
+    }
+
     private static void setFilter(GameTestHelper helper, ItemStack stack) {
         FilteringBehaviour behaviour = BlockEntityBehaviour.get(helper.getLevel(), helper.absolutePos(DETECTOR_POS),
             FilteringBehaviour.TYPE);
@@ -84,5 +165,11 @@ public class EntityDetectorGameTests {
         BlockPos absolutePos = helper.absolutePos(pos);
         entity.moveTo(absolutePos.getX() + 0.5d, absolutePos.getY(), absolutePos.getZ() + 0.5d, 0.0f, 0.0f);
         helper.getLevel().addFreshEntity(entity);
+    }
+
+    private static EntityDetectorBlockEntity requireDetector(GameTestHelper helper) {
+        helper.assertTrue(helper.getLevel().getBlockEntity(helper.absolutePos(DETECTOR_POS)) instanceof EntityDetectorBlockEntity,
+            "Expected an entity detector block entity at the detector position");
+        return (EntityDetectorBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(DETECTOR_POS));
     }
 }

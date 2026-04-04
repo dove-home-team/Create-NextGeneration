@@ -339,6 +339,37 @@ public class LargeBasinGameTests {
         helper.succeed();
     }
 
+    @GameTest(templateNamespace = "forge", template = "empty5x4x5", timeoutTicks = 80)
+    public static void singleMixerProcessesCreateDoughRecipe(GameTestHelper helper) {
+        placeLargeBasin(helper, DEFAULT_ORIGIN, 2);
+
+        helper.runAtTickTime(5, () -> {
+            LargeBasinBlockEntity controller = requireController(helper, DEFAULT_ORIGIN, 2);
+            helper.getLevel().setBlockAndUpdate(controller.getBlockPos().above(2), AllBlocks.MECHANICAL_MIXER.getDefaultState());
+        });
+
+        helper.runAtTickTime(6, () -> {
+            LargeBasinBlockEntity controller = requireController(helper, DEFAULT_ORIGIN, 2);
+            controller.getInputInventory().setStackInSlot(0, new ItemStack(AllItems.WHEAT_FLOUR.get(), 1));
+            fillWater(helper, controller, 1000);
+
+            MechanicalMixerBlockEntity mixer = requireMixer(helper, controller.getBlockPos().above(2));
+            activateMixer(mixer);
+        });
+
+        helper.runAtTickTime(40, () -> {
+            LargeBasinBlockEntity controller = requireController(helper, DEFAULT_ORIGIN, 2);
+            int doughCount = countItems(controller.getInputInventory(), AllItems.DOUGH.get())
+                + countItems(controller.getOutputInventory(), AllItems.DOUGH.get());
+
+            helper.assertTrue(doughCount == 1,
+                "Expected one mixer to finish one Create dough mixing recipe, got " + doughCount);
+            helper.assertTrue(countItems(controller.getInputInventory(), AllItems.WHEAT_FLOUR.get()) == 0,
+                "Expected the Create dough mixing recipe to consume the wheat flour input");
+            helper.succeed();
+        });
+    }
+
     @GameTest(templateNamespace = "forge", template = "empty5x4x5", timeoutTicks = 120)
     public static void multipleMixersProcessMultipleCopiesInSingleCycle(GameTestHelper helper) {
         placeLargeBasin(helper, DEFAULT_ORIGIN, 2);

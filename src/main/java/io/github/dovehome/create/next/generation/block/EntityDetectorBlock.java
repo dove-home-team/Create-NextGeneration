@@ -1,10 +1,17 @@
 package io.github.dovehome.create.next.generation.block;
 
+import com.simibubi.create.AllItems;
 import com.simibubi.create.foundation.block.IBE;
 import io.github.dovehome.create.next.generation.CNGBlockEntityTypes;
+import io.github.dovehome.create.next.generation.client.gui.EntityDetectorScreen;
 import io.github.dovehome.create.next.generation.blockentity.EntityDetectorBlockEntity;
+import net.createmod.catnip.gui.ScreenOpener;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -16,6 +23,10 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraftforge.fml.DistExecutor;
 
 public class EntityDetectorBlock extends Block implements IBE<EntityDetectorBlockEntity> {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
@@ -43,12 +54,36 @@ public class EntityDetectorBlock extends Block implements IBE<EntityDetectorBloc
 
     @Override
     public int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction side) {
-        return state.getValue(POWERED) && side == state.getValue(FACING).getOpposite() ? 15 : 0;
+        return state.getValue(POWERED) && side != state.getValue(FACING).getOpposite() ? 15 : 0;
+    }
+
+    @Override
+    public int getDirectSignal(BlockState state, BlockGetter level, BlockPos pos, Direction side) {
+        return getSignal(state, level, pos, side);
+    }
+
+    @Override
+    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand,
+        BlockHitResult hit) {
+        if (player != null && AllItems.WRENCH.isIn(player.getItemInHand(hand))) {
+            return InteractionResult.PASS;
+        }
+
+        DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
+            () -> () -> withBlockEntityDo(level, pos, be -> displayScreen(be, player)));
+        return InteractionResult.SUCCESS;
+    }
+
+    @OnlyIn(Dist.CLIENT)
+    protected void displayScreen(EntityDetectorBlockEntity be, Player player) {
+        if (player instanceof LocalPlayer) {
+            ScreenOpener.open(new EntityDetectorScreen(be));
+        }
     }
 
     @Override
     public boolean canConnectRedstone(BlockState state, BlockGetter level, BlockPos pos, Direction side) {
-        return side == state.getValue(FACING).getOpposite();
+        return side != null && side.getOpposite() != state.getValue(FACING);
     }
 
     @Override

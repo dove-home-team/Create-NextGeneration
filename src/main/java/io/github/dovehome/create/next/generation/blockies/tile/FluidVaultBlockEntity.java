@@ -13,6 +13,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
@@ -80,6 +81,10 @@ public class FluidVaultBlockEntity extends SmartBlockEntity implements IMultiBlo
 
         if (updateConnectivity) {
             updateConnectivity();
+        }
+
+        if (!level.isClientSide()) {
+            syncVisualState();
         }
     }
 
@@ -155,7 +160,7 @@ public class FluidVaultBlockEntity extends SmartBlockEntity implements IMultiBlo
         length = 1;
 
         BlockState state = getBlockState();
-        if (FluidVaultBlock.isVault(state)) {
+        if (FluidVaultBlock.isVault(state) && state.getValue(FluidVaultBlock.LARGE)) {
             level.setBlock(worldPosition, state.setValue(FluidVaultBlock.LARGE, false), 22);
         }
 
@@ -176,13 +181,19 @@ public class FluidVaultBlockEntity extends SmartBlockEntity implements IMultiBlo
 
     @Override
     public void notifyMultiUpdated() {
-        BlockState state = getBlockState();
-        if (FluidVaultBlock.isVault(state)) {
-            level.setBlock(getBlockPos(), state.setValue(FluidVaultBlock.LARGE, radius > 2), 6);
-        }
+        syncVisualState();
 
         fluidCapability.invalidate();
         setChanged();
+    }
+
+    private void syncVisualState() {
+        BlockState state = getBlockState();
+        FluidVaultBlockEntity controllerBE = getControllerBE();
+        boolean large = controllerBE != null && controllerBE.getWidth() > 2;
+        if (FluidVaultBlock.isVault(state) && state.getValue(FluidVaultBlock.LARGE) != large) {
+            level.setBlock(getBlockPos(), state.setValue(FluidVaultBlock.LARGE, large), 6);
+        }
     }
 
     @Override
@@ -275,13 +286,25 @@ public class FluidVaultBlockEntity extends SmartBlockEntity implements IMultiBlo
             && CreateNextGenerationConfig.isFluidVaultInfiniteFluid(storedFluid.getFluid());
     }
 
+    public static int getMinLengthForWidth(int width) {
+        return 1;
+    }
+
     public static int getMaxLengthForWidth(int width) {
         return width * 3;
+    }
+
+    public static boolean isLengthValidForWidth(int width, int length) {
+        return length >= getMinLengthForWidth(width) && length <= getMaxLengthForWidth(width);
     }
 
     @Override
     protected void read(CompoundTag compound, boolean clientPacket) {
         super.read(compound, clientPacket);
+
+        BlockPos controllerBefore = controller;
+        int prevSize = radius;
+        int prevLength = length;
 
         updateConnectivity = compound.contains("Uninitialized");
         controller = null;
@@ -301,6 +324,13 @@ public class FluidVaultBlockEntity extends SmartBlockEntity implements IMultiBlo
             tankInventory.readFromNBT(compound.getCompound("TankContent"));
             if (tankInventory.getSpace() < 0) {
                 tankInventory.drain(-tankInventory.getSpace(), FluidAction.EXECUTE);
+            }
+        }
+
+        if (clientPacket && hasLevel()) {
+            boolean changeOfController = controllerBefore == null ? controller != null : !controllerBefore.equals(controller);
+            if (changeOfController || prevSize != radius || prevLength != length) {
+                level.setBlocksDirty(getBlockPos(), Blocks.AIR.defaultBlockState(), getBlockState());
             }
         }
     }

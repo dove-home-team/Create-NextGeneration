@@ -1,6 +1,8 @@
 {
-  "replace": false,
   "values": [
-    "createnextgeneration:large_basin"
+    "createnextgeneration:large_basin",
+    "createnextgeneration:entity_detector",
+    "createnextgeneration:faster_mechanical_pump",
+    "createnextgeneration:power_molding_machine"
   ]
 }

@@ -4,10 +4,13 @@ import com.simibubi.create.AllTags;
 import com.simibubi.create.foundation.data.AssetLookup;
 import com.tterrag.registrate.util.entry.BlockEntry;
 import io.github.dovehome.create.next.generation.block.EntityDetectorBlock;
+import io.github.dovehome.create.next.generation.block.EntityDetectorGenerator;
 import io.github.dovehome.create.next.generation.block.FasterMechanicalPumpBlock;
+import io.github.dovehome.create.next.generation.block.FasterMechanicalPumpGenerator;
 import io.github.dovehome.create.next.generation.block.LargeBasinBlock;
 import io.github.dovehome.create.next.generation.block.LargeBasinGenerator;
 import io.github.dovehome.create.next.generation.block.PowerMoldingMachineBlock;
+import io.github.dovehome.create.next.generation.block.PowerMoldingMachineGenerator;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.world.item.Rarity;
 
@@ -32,7 +35,10 @@ public class CNGBlocks {
                     .transform(pickaxeOnly())
                     .tag(AllTags.AllBlockTags.SAFE_NBT.tag)
                     .properties(p -> p.strength(3.0f))
-                    .simpleItem()
+                    .blockstate(new EntityDetectorGenerator()::generate)
+                    .item()
+                    .model(AssetLookup.customBlockItemModel("_"))
+                    .build()
                     .register();
 
     public static final BlockEntry<FasterMechanicalPumpBlock> FASTER_MECHANICAL_PUMP =
@@ -40,7 +46,10 @@ public class CNGBlocks {
                     .transform(pickaxeOnly())
                     .tag(AllTags.AllBlockTags.SAFE_NBT.tag)
                     .properties(p -> p.strength(3.0f))
-                    .simpleItem()
+                    .blockstate(new FasterMechanicalPumpGenerator()::generate)
+                    .item()
+                    .model(AssetLookup.customBlockItemModel("_"))
+                    .build()
                     .register();
 
     public static final BlockEntry<PowerMoldingMachineBlock> POWER_MOLDING_MACHINE =
@@ -48,7 +57,10 @@ public class CNGBlocks {
                     .transform(pickaxeOnly())
                     .tag(AllTags.AllBlockTags.SAFE_NBT.tag)
                     .properties(p -> p.strength(3.5f))
-                    .simpleItem()
+                    .blockstate(new PowerMoldingMachineGenerator()::generate)
+                    .item()
+                    .model(AssetLookup.customBlockItemModel("_"))
+                    .build()
                     .register();
 
 

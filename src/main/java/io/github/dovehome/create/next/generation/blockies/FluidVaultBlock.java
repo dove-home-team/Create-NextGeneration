@@ -69,6 +69,7 @@ public class FluidVaultBlock extends Block implements IWrenchable, IBE<FluidVaul
             if (blockEntity instanceof FluidVaultBlockEntity vault) {
                 ConnectivityHandler.splitMulti(vault);
                 vault.removeController(true);
+                updateAdjacentVaults(context.getLevel(), context.getClickedPos());
             }
             state = state.setValue(LARGE, false);
         }
@@ -81,9 +82,16 @@ public class FluidVaultBlock extends Block implements IWrenchable, IBE<FluidVaul
         if (state.hasBlockEntity() && (state.getBlock() != newState.getBlock() || !newState.hasBlockEntity())) {
             BlockEntity blockEntity = level.getBlockEntity(pos);
             if (blockEntity instanceof FluidVaultBlockEntity vault) {
-                ConnectivityHandler.splitMulti(vault);
                 level.removeBlockEntity(pos);
+                ConnectivityHandler.splitMulti(vault);
+                updateAdjacentVaults(level, pos);
             }
+        }
+    }
+
+    private void updateAdjacentVaults(Level level, BlockPos pos) {
+        for (Direction direction : Direction.values()) {
+            withBlockEntityDo(level, pos.relative(direction), FluidVaultBlockEntity::updateConnectivity);
         }
     }
 
@@ -98,6 +106,10 @@ public class FluidVaultBlock extends Block implements IWrenchable, IBE<FluidVaul
         }
 
         return state.getValue(HORIZONTAL_AXIS);
+    }
+
+    public static boolean isLarge(BlockState state) {
+        return isVault(state) && state.getValue(LARGE);
     }
 
     @Override

@@ -1,3 +1,19 @@
 {
-  "block.createnextgeneration.large_basin": "u\u0131s\u0250\u15FA \u01DDb\u0279\u0250\uA780"
+  "block.createnextgeneration.entity_detector": "ɹoʇɔǝʇǝᗡ ʎʇıʇuƎ",
+  "block.createnextgeneration.faster_mechanical_pump": "dɯnԀ ןɐɔıuɐɥɔǝW ɹǝʇsɐℲ",
+  "block.createnextgeneration.fluid_vault": "ʇןnɐΛ pınןℲ",
+  "block.createnextgeneration.large_basin": "uısɐᗺ ǝbɹɐꞀ",
+  "block.createnextgeneration.power_molding_machine": "ǝuıɥɔɐW buıpןoW ɹǝʍoԀ",
+  "gui.createnextgeneration.entity_detector.title": "ɹoʇɔǝʇǝᗡ ʎʇıʇuƎ",
+  "gui.createnextgeneration.entity_detector.entity_count": "pןoɥsǝɹɥ⊥ ʇunoƆ ʎʇıʇuƎ",
+  "gui.createnextgeneration.entity_detector.invert_signal": "ןɐubıS ǝuoʇspǝᴚ ʇɹǝʌuI",
+  "gui.createnextgeneration.entity_detector.detected_entities": "sǝıʇıʇuƎ pǝʇɔǝʇǝᗡ",
+  "gui.createnextgeneration.entity_detector.more_entities": "ǝɹoɯ %1$s puɐ",
+  "gui.createnextgeneration.entity_detector.no_matching_entities": "ɹǝʇןıɟ ʇuǝɹɹnɔ ǝɥʇ ɥɔʇɐɯ sǝıʇıʇuǝ oN",
+  "gui.createnextgeneration.entity_detector.all_living": "sǝıʇıʇuƎ buıʌıꞀ ןן∀",
+  "gui.createnextgeneration.entity_detector.detects_all_living": "pǝʇɔǝʇǝp ǝq ןןıʍ sǝıʇıʇuǝ buıʌıן ןןɐ 'ɹǝʇןıɟ ɐ ʇnoɥʇıM",
+  "gui.createnextgeneration.entity_detector.normal_state": "ʇǝɯ sı pןoɥsǝɹɥʇ ǝɥʇ uǝɥʍ sʇndʇnO",
+  "gui.createnextgeneration.entity_detector.inverted_state": "ʇǝɯ ʇou sı pןoɥsǝɹɥʇ ǝɥʇ ǝןıɥʍ sʇndʇnO",
+  "item.createnextgeneration.smart_filter": "ɹǝʇןıℲ ʇɹɐɯS",
+  "item.createnextgeneration.wireless_signal_filter": "ɹǝʇןıℲ ןɐubıS ssǝןǝɹıM"
 }

@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "createnextgeneration:block/fluid_vault",
+      "y": 90
+    },
+    "axis=z": {
+      "model": "createnextgeneration:block/fluid_vault"
+    }
+  }
+}

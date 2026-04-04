@@ -1,3 +1,25 @@
 {
-  "block.createnextgeneration.large_basin": "Large Basin"
+  "block.createnextgeneration.entity_detector": "Entity Detector",
+  "block.createnextgeneration.faster_mechanical_pump": "Faster Mechanical Pump",
+  "block.createnextgeneration.fluid_vault": "Fluid Vault",
+  "block.createnextgeneration.large_basin": "Large Basin",
+  "block.createnextgeneration.power_molding_machine": "Power Molding Machine",
+  "gui.createnextgeneration.entity_detector.title": "Entity Detector",
+  "gui.createnextgeneration.entity_detector.entity_count": "Entity Count Threshold",
+  "gui.createnextgeneration.entity_detector.upper_threshold": "Upper Threshold",
+  "gui.createnextgeneration.entity_detector.lower_threshold": "Lower Threshold",
+  "gui.createnextgeneration.entity_detector.invert_signal": "Invert Redstone Signal",
+  "gui.createnextgeneration.entity_detector.detected_entities": "Detected Entities",
+  "gui.createnextgeneration.entity_detector.current_matching": "Currently Matching: %1$s",
+  "gui.createnextgeneration.entity_detector.more_entities": "and %1$s more",
+  "gui.createnextgeneration.entity_detector.more_entities_compact": "+%1$s",
+  "gui.createnextgeneration.entity_detector.no_matching_entities": "No entities match the current filter",
+  "gui.createnextgeneration.entity_detector.all_living": "All Living Entities",
+  "gui.createnextgeneration.entity_detector.detects_all_living": "Without a filter, all living entities will be detected",
+  "gui.createnextgeneration.entity_detector.normal_state": "Outputs when the threshold is met",
+  "gui.createnextgeneration.entity_detector.inverted_state": "Outputs while the threshold is not met",
+  "gui.createnextgeneration.entity_detector.power_on_when": "Outputs when the upper threshold is met",
+  "gui.createnextgeneration.entity_detector.power_off_when": "Stops output once the count falls to the lower threshold",
+  "item.createnextgeneration.smart_filter": "Smart Filter",
+  "item.createnextgeneration.wireless_signal_filter": "Wireless Signal Filter"
 }

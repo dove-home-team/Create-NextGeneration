@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "createnextgeneration:block/power_molding_machine",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "createnextgeneration:block/power_molding_machine"
+    },
+    "facing=south": {
+      "model": "createnextgeneration:block/power_molding_machine",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "createnextgeneration:block/power_molding_machine",
+      "y": 270
+    }
+  }
+}

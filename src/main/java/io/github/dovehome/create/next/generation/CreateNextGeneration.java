@@ -9,6 +9,7 @@ import io.github.dovehome.create.next.generation.item.CNGItems;
 import io.github.dovehome.create.next.generation.item.filter.SmartFilterGameTests;
 import io.github.dovehome.create.next.generation.item.redstone.WirelessSignalFilterGameTests;
 import io.github.dovehome.create.next.generation.item.filter.attribute.CNGItemAttributeTypes;
+import io.github.dovehome.create.next.generation.network.CNGPackets;
 import io.github.dovehome.create.next.generation.particles.CNGParticleTypes;
 import io.github.dovehome.create.next.generation.recipe.FanProcessingGameTests;
 import io.github.dovehome.create.next.generation.blockentity.FasterMechanicalPumpGameTests;
@@ -20,6 +21,7 @@ import io.github.dovehome.create.next.generation.blockentity.behaviour.LargeBasi
 import io.github.dovehome.create.next.generation.blockies.tile.FluidVaultGameTests;
 import io.github.dovehome.create.next.generation.recipe.AssemblySupportGameTests;
 import io.github.dovehome.create.next.generation.recipe.CNGRecipeTypes;
+import io.github.dovehome.create.next.generation.recipe.CraftingRecipeGameTests;
 import io.github.dovehome.create.next.generation.recipe.DepotRecipeGameTests;
 import io.github.dovehome.create.next.generation.recipe.FluidTankRecipeGameTests;
 import net.minecraftforge.api.distmarker.Dist;
@@ -60,6 +62,7 @@ public class CreateNextGeneration {
         REGISTRATE.setCreativeTab(CNGCreativeModeTabs.NEXT_GENERATION_TAB);
         CNGRecipeTypes.register(modEventBus);
         CNGItems.register();
+        CNGPackets.register();
         
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, CreateNextGenerationConfig.GENERAL_SPEC, "create-next-generation.toml");
 
@@ -96,6 +99,7 @@ public class CreateNextGeneration {
         event.register(FanProcessingGameTests.class);
         event.register(DepotRecipeGameTests.class);
         event.register(FluidTankRecipeGameTests.class);
+        event.register(CraftingRecipeGameTests.class);
         event.register(SmartFilterGameTests.class);
         event.register(EntityDetectorGameTests.class);
         event.register(FasterMechanicalPumpGameTests.class);
